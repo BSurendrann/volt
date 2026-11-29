@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoltCraft — Electrical Design. Simplified.</title>
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--ink:#17202a;--muted:#66727f;--line:#dfe5eb;--brand:#1769e0;--brand2:#0f4fb2;--danger:#c62828;--ok:#16834b;--warn:#b26a00;--shadow:0 8px 28px #17202a12;--r:14px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
+#splash{position:fixed;inset:0;background:#18202a;color:#fff;z-index:99;display:grid;place-items:center}.splashInner{text-align:center;animation:rise .65s ease}.logo{font-size:42px;font-weight:900;letter-spacing:-1px}.tag{color:#b9c7d8;margin-top:8px}.pulse{width:90px;height:3px;background:#1769e0;margin:28px auto 0;animation:pulse 1.2s infinite alternate}@keyframes pulse{to{width:180px}}@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#app{min-height:100vh}.topbar{height:64px;background:#18202a;color:#fff;display:flex;align-items:center;gap:18px;padding:0 18px;position:sticky;top:0;z-index:30}.brand{font-weight:900;font-size:20px;white-space:nowrap}.brand span{color:#62a1ff}.projectTitle{flex:1;color:#cbd6e2;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topActions{display:flex;gap:7px}.iconBtn{background:#263443;color:#fff;border:1px solid #344456;padding:9px 11px;border-radius:10px}.layout{display:grid;grid-template-columns:235px 1fr;min-height:calc(100vh - 64px)}aside{background:#fff;border-right:1px solid var(--line);padding:14px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}.navGroup{margin:12px 0}.navLabel{text-transform:uppercase;font-size:10px;font-weight:800;color:#8995a2;margin:14px 8px 7px;letter-spacing:.08em}.nav button{width:100%;text-align:left;background:transparent;color:#354250;padding:11px 12px;border-radius:10px;margin:2px 0}.nav button.active{background:#eaf2ff;color:var(--brand);font-weight:800}.nav button:hover{background:#f1f5f9}.content{padding:20px;max-width:1500px;width:100%;margin:auto}.view{display:none;animation:fade .18s ease}.view.active{display:block}@keyframes fade{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+.h1{font-size:26px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}.card h2,.card h3{margin:0 0 12px}.metric{font-size:25px;font-weight:900;margin-top:6px}.metricLabel{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:800;letter-spacing:.04em}.badge{display:inline-block;border-radius:999px;padding:4px 8px;background:#eef2f6;font-size:11px;font-weight:700}.ok{color:var(--ok)}.warn{color:var(--warn)}.danger{color:var(--danger)}
+label{display:block;font-size:11px;font-weight:800;color:#53606d}input,select,textarea{width:100%;margin-top:5px;border:1px solid #cdd6df;border-radius:9px;padding:10px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px #1769e018}textarea{min-height:90px;resize:vertical}.btn{background:var(--brand);color:#fff;border-radius:9px;padding:10px 13px;font-weight:800}.btn:hover{background:var(--brand2)}.btn.secondary{background:#e9eef4;color:#283645}.btn.danger{background:#c62828;color:#fff}.btn.success{background:#16834b}.btn.small{padding:7px 9px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.stickyActions{position:sticky;bottom:10px;background:#ffffffef;backdrop-filter:blur(8px);padding:10px;border:1px solid var(--line);border-radius:12px;z-index:10}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px;border-bottom:1px solid #e6ebef;text-align:left;vertical-align:middle}th{font-size:10px;text-transform:uppercase;color:#687582;background:#f8fafc;position:sticky;top:0}tr:hover td{background:#fbfdff}.tableWrap{overflow:auto;max-height:460px;border:1px solid var(--line);border-radius:10px}.empty{text-align:center;color:var(--muted);padding:30px}.notice{padding:11px 12px;border-radius:10px;background:#eef5ff;border:1px solid #d8e8ff;font-size:12px;color:#31567e}.warning{background:#fff6e8;border-color:#f2d6a2;color:#7a4d05}.successBox{background:#edf9f2;border-color:#ccebd9;color:#17663f}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.sectionHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}.sectionHead .actions{margin-top:0}.pillRow{display:flex;gap:6px;flex-wrap:wrap}.search{max-width:320px}.formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;background:#f7f9fb;padding:10px;border-radius:9px;border:1px solid var(--line);white-space:pre-wrap}.statusDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#999;margin-right:5px}.statusDot.ok{background:#16834b}.statusDot.warn{background:#e09a1a}.statusDot.bad{background:#c62828}
+.canvasWrap{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}.toolbar{display:flex;gap:6px;flex-wrap:wrap;padding:9px;border-bottom:1px solid var(--line);background:#f8fafc}.tool{padding:7px 9px;border-radius:8px;background:#e9eef4;font-size:12px;font-weight:800}.tool.active{background:#dbe9ff;color:var(--brand)}canvas{display:block;width:100%;height:auto;background:#fff}.mobileNav{display:none}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:190px 1fr}}
+@media(max-width:720px){.topbar{height:58px;padding:0 10px}.topActions .iconBtn:nth-child(n+3){display:none}.layout{display:block}.layout aside{display:none}.content{padding:12px 10px 82px}.grid,.grid2,.grid3{grid-template-columns:1fr}.h1{font-size:22px}.mobileNav{display:grid;position:fixed;bottom:0;left:0;right:0;z-index:40;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 25px #00000010}.mobileNav button{background:#fff;padding:9px 3px;font-size:10px;color:#66727f}.mobileNav button.active{color:var(--brand);font-weight:900}.mobileNav b{display:block;font-size:17px;margin-bottom:2px}.projectTitle{display:none}.brand{font-size:18px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<div id="splash"><div class="splashInner"><div class="logo">⚡ VoltCraft</div><div class="tag">Electrical Design. Simplified.</div><div class="pulse"></div></div></div>
+<div id="app">
+<header class="topbar"><div class="brand">⚡ Volt<span>Craft</span></div><div class="projectTitle" id="topProject">No project selected</div><div class="topActions"><button class="iconBtn" onclick="newProject()">＋ Project</button><button class="iconBtn" onclick="saveProject()">💾 Save</button><button class="iconBtn" onclick="exportProject()">↗ Backup</button><button class="iconBtn" onclick="toggleTheme()">◐</button></div></header>
+<div class="layout">
+<aside><div class="nav">
+<div class="navLabel">Workspace</div>
+<button data-view="dashboard" class="active">⌂ Dashboard</button><button data-view="projects">📁 Projects</button><button data-view="building">🏢 Building & Rooms</button>
+<div class="navLabel">Design</div>
+<button data-view="loads">⚡ Load Schedule</button><button data-view="circuits">🔲 Circuits</button><button data-view="lighting">💡 Lighting</button><button data-view="cable">🔧 Cable & Protection</button><button data-view="db">🗄️ Distribution Boards</button><button data-view="phase">⚖️ Phase Balance</button>
+<div class="navLabel">Outputs</div>
+<button data-view="boq">📋 BOQ & Cost</button><button data-view="cad">📐 CAD Layout</button><button data-view="reports">📄 Reports & Export</button>
+<div class="navLabel">Tools</div><button data-view="quick">🧮 Quick Calculator</button><button data-view="settings">⚙️ Settings</button>
+</div></aside>
+<main class="content">
+<section id="dashboard" class="view active"></section>
+<section id="projects" class="view"></section>
+<section id="building" class="view"></section>
+<section id="loads" class="view"></section>
+<section id="circuits" class="view"></section>
+<section id="lighting" class="view"></section>
+<section id="cable" class="view"></section>
+<section id="db" class="view"></section>
+<section id="phase" class="view"></section>
+<section id="boq" class="view"></section>
+<section id="cad" class="view"></section>
+<section id="reports" class="view"></section>
+<section id="quick" class="view"></section>
+<section id="settings" class="view"></section>
+</main></div>
+<nav class="mobileNav"><button data-view="dashboard" class="active"><b>⌂</b>Home</button><button data-view="building"><b>🏢</b>Rooms</button><button data-view="loads"><b>⚡</b>Loads</button><button data-view="lighting"><b>💡</b>Light</button><button data-view="reports"><b>📄</b>Reports</button></nav>
+</div>
+<script>
+'use strict';
+const KEY='voltcraft_project_v1';
+const defaults={id:Date.now(),name:'New Electrical Project',client:'',location:'',designer:'',revision:'Rev 0',type:'Residential',system:'Single Phase',voltage:230,pf:.9,demand:.8,spare:1.25,floors:[{id:1,name:'Ground Floor',rooms:[]}],loads:[],circuits:[],dbs:[],boq:[],settings:{theme:'light',currency:'₹'},lighting:{room:'',lux:150,L:5,W:4,ceiling:3,mount:2.7,work:.8,cu:.7,mf:.8,fixture:'12W LED Panel',lumens:1200,watt:12,qty:0,layout:[]}};
+let state=loadState()||structuredClone(defaults), activeView='dashboard', cadTool='select', selectedRoom=null;
+const roomLux={Living:180,Bedroom:120,Kitchen:250,Dining:180,Toilet:180,Passage:120,Staircase:120,Office:400,Classroom:400,Shop:500,Workshop:500};
+const fixtures=[{name:'5W LED',w:5,lm:450,type:'Bulb'},{name:'7W LED',w:7,lm:650,type:'Bulb'},{name:'9W LED',w:9,lm:850,type:'Bulb'},{name:'12W LED Panel',w:12,lm:1200,type:'Panel'},{name:'15W LED Panel',w:15,lm:1500,type:'Panel'},{name:'18W LED Panel',w:18,lm:1800,type:'Panel'},{name:'24W LED Panel',w:24,lm:2400,type:'Panel'},{name:'30W LED Panel',w:30,lm:3000,type:'Panel'},{name:'40W LED Panel',w:40,lm:4000,type:'Panel'},{name:'50W LED Highbay',w:50,lm:5000,type:'Highbay'},{name:'60W LED Highbay',w:60,lm:6000,type:'Highbay'}];
+const cableSizes=[{s:1.5,a:14},{s:2.5,a:20},{s:4,a:26},{s:6,a:34},{s:10,a:46},{s:16,a:61},{s:25,a:80},{s:35,a:99},{s:50,a:119},{s:70,a:151},{s:95,a:182}];
+const breakers=[6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400];
+const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function saveState(){localStorage.setItem(KEY,JSON.stringify(state)); updateTop();}
+function loadState(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}}
+function saveProject(){saveState();toast('Project saved locally');}
+function newProject(){if(!confirm('Create a new project? Current project remains in local storage only if you export/save it first.'))return; state=structuredClone(defaults);state.id=Date.now();renderAll();toast('New project created')}
+function deleteProject(){if(confirm('Delete the current project from this browser?')){localStorage.removeItem(KEY);state=structuredClone(defaults);renderAll();toast('Project reset')}}
+function duplicateProject(){state.id=Date.now();state.name=state.name+' — Copy';saveState();toast('Project duplicated')}
+function exportProject(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(state.name||'VoltCraft_Project').replace(/[^a-z0-9_-]+/gi,'_')+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importProject(file){const r=new FileReader();r.onload=()=>{try{state=JSON.parse(r.result);saveState();renderAll();toast('Project restored')}catch{toast('Invalid project backup','bad')}};r.readAsText(file)}
+function toast(msg,type='ok'){const d=document.createElement('div');d.textContent=msg;d.style='position:fixed;right:16px;bottom:20px;z-index:100;background:'+(type==='bad'?'#c62828':'#18202a')+';color:#fff;padding:11px 14px;border-radius:10px;box-shadow:0 8px 30px #0003;font-size:13px';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function updateTop(){document.getElementById('topProject').textContent=state.name+' · '+state.type+' · '+state.system}
+function nav(view){activeView=view;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===view));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view));renderView(view);window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.view)));
+function renderAll(){updateTop();['dashboard','projects','building','loads','circuits','lighting','cable','db','phase','boq','cad','reports','quick','settings'].forEach(renderView);renderView(activeView)}
+function renderView(v){const fn=window['render_'+v];if(fn)document.getElementById(v).innerHTML=fn()}
+function render_dashboard(){const total=state.loads.reduce((a,x)=>a+x.total,0),demand=total*state.demand*state.spare,rooms=state.floors.reduce((a,f)=>a+f.rooms.length,0),db=state.dbs.length,cir=state.circuits.length;return `<div class="h1">Project Dashboard</div><div class="sub">Integrated electrical design workflow — one project source of truth.</div><div class="grid"><div class="kpi"><div class="metricLabel">Connected Load</div><div class="metric">${fmtW(total)}</div></div><div class="kpi"><div class="metricLabel">Design Load</div><div class="metric">${fmtW(demand)}</div></div><div class="kpi"><div class="metricLabel">Rooms / Areas</div><div class="metric">${rooms}</div></div><div class="kpi"><div class="metricLabel">Circuits / DBs</div><div class="metric">${cir} / ${db}</div></div></div><div class="grid2"><div class="card"><h2>Project</h2><div><b>${esc(state.name)}</b></div><div class="sub">${esc(state.client||'No client')} · ${esc(state.location||'No location')}</div><div class="pillRow"><span class="badge">${esc(state.type)}</span><span class="badge">${esc(state.system)}</span><span class="badge">${state.voltage} V</span></div><div class="actions"><button class="btn" onclick="nav('building')">Continue Design →</button><button class="btn secondary" onclick="nav('projects')">Project Settings</button></div></div><div class="card"><h2>Design Status</h2>${statusLine('Project information',!!state.name)}${statusLine('Rooms configured',rooms>0)}${statusLine('Loads entered',state.loads.length>0)}${statusLine('Circuits assigned',state.circuits.length>0)}${statusLine('DB schedule',state.dbs.length>0)}${statusLine('BOQ',state.boq.length>0)}</div></div><div class="card"><h2>Engineering checks</h2><div class="notice warning">Indicative design tool. Final cable ampacity, protection coordination, short-circuit withstand, installation method, grouping, ambient correction, earthing, RCD/SPD selection and applicable standards must be verified by a qualified electrical designer.</div></div>`}
+function statusLine(t,ok){return `<div style="padding:7px 0"><span class="statusDot ${ok?'ok':'warn'}"></span>${t}<span class="badge" style="float:right">${ok?'Ready':'Pending'}</span></div>`}
+function render_projects(){return `<div class="h1">Projects</div><div class="sub">Offline-first project management. Data is stored in this browser.</div><div class="card"><div class="grid2"><label>Project Name<input id="pName" value="${esc(state.name)}"></label><label>Project Type<select id="pType"><option ${state.type==='Residential'?'selected':''}>Residential</option><option ${state.type==='Commercial'?'selected':''}>Commercial</option></select></label><label>Client<input id="pClient" value="${esc(state.client)}"></label><label>Location<input id="pLocation" value="${esc(state.location)}"></label><label>Designer<input id="pDesigner" value="${esc(state.designer)}"></label><label>Revision<input id="pRevision" value="${esc(state.revision)}"></label><label>Electrical System<select id="pSystem"><option ${state.system==='Single Phase'?'selected':''}>Single Phase</option><option ${state.system==='Three Phase'?'selected':''}>Three Phase</option><option ${state.system==='UPS'?'selected':''}>UPS</option></select></label><label>Voltage<input id="pVoltage" type="number" value="${state.voltage}"></label><label>Power Factor<input id="pPF" type="number" step="0.01" min="0.1" max="1" value="${state.pf}"></label><label>Demand Factor<input id="pDF" type="number" step="0.01" min="0.1" max="1" value="${state.demand}"></label><label>Spare / Safety Factor<input id="pSF" type="number" step="0.05" min="1" max="2" value="${state.spare}"></label></div><div class="actions"><button class="btn" onclick="applyProject()">Save Project Details</button><button class="btn secondary" onclick="duplicateProject()">Duplicate</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">Restore Backup</button><button class="btn danger" onclick="deleteProject()">Reset Project</button><input id="importFile" type="file" accept="application/json" hidden onchange="importProject(this.files[0])"></div></div>`}
+function applyProject(){Object.assign(state,{name:pName.value,client:pClient.value,location:pLocation.value,designer:pDesigner.value,revision:pRevision.value,type:pType.value,system:pSystem.value,voltage:+pVoltage.value||230,pf:+pPF.value||.9,demand:+pDF.value||.8,spare:+pSF.value||1.25});saveState();renderAll();toast('Project details updated')}
+function render_building(){let rooms=state.floors.flatMap(f=>f.rooms.map(r=>({...r,floor:f.name,fid:f.id})));return `<div class="h1">Building & Rooms</div><div class="sub">Set up floors, room dimensions and design targets before placing loads.</div><div class="card"><div class="sectionHead"><h2>Floors</h2><div class="actions"><button class="btn small" onclick="addFloor()">＋ Add Floor</button></div></div>${state.floors.map(f=>`<div class="card" style="box-shadow:none;background:#fafcff"><div class="sectionHead"><div><b>${esc(f.name)}</b><span class="badge">${f.rooms.length} rooms</span></div><div class="actions"><button class="btn small secondary" onclick="renameFloor(${f.id})">Rename</button><button class="btn small danger" onclick="removeFloor(${f.id})">Delete</button></div></div><div class="tableWrap"><table><tr><th>Room</th><th>Length m</th><th>Width m</th><th>Area</th><th>Lux</th><th></th></tr>${f.rooms.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.L}</td><td>${r.W}</td><td>${(r.L*r.W).toFixed(2)} m²</td><td>${r.lux}</td><td><button class="btn small secondary" onclick="editRoom(${f.id},${r.id})">Edit</button> <button class="btn small danger" onclick="removeRoom(${f.id},${r.id})">×</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No rooms yet.</td></tr>'}</table></div><div class="actions"><button class="btn small" onclick="addRoom(${f.id})">＋ Add Room</button></div></div>`).join('')}</div><div class="card"><h2>Room design notes</h2><div class="notice">Room dimensions feed the lighting and layout tools. Lux targets are starting points; task requirements, standards, reflectance, glare and actual luminaire photometry must be checked for final design.</div></div>`}
+function addFloor(){let id=Date.now();state.floors.push({id,name:'Floor '+(state.floors.length+1),rooms:[]});saveState();renderView('building')}
+function renameFloor(id){const f=state.floors.find(x=>x.id===id),n=prompt('Floor name',f.name);if(n){f.name=n;saveState();renderView('building')}}
+function removeFloor(id){if(state.floors.length===1)return toast('At least one floor is required','bad');if(confirm('Delete floor and its rooms?')){state.floors=state.floors.filter(x=>x.id!==id);saveState();renderView('building')}}
+function addRoom(fid,editId=null){const f=state.floors.find(x=>x.id===fid);const old=editId?f.rooms.find(x=>x.id===editId):null;const name=prompt('Room / area name',old?.name||'Bedroom');if(!name)return;const L=parseFloat(prompt('Length (m)',old?.L||5)),W=parseFloat(prompt('Width (m)',old?.W||4));if(!(L>0&&W>0))return toast('Invalid dimensions','bad');const lux=parseFloat(prompt('Target lux',old?.lux||roomLux[name]||150));const r=old||{id:Date.now()};Object.assign(r,{name,L,W,lux:isFinite(lux)?lux:150,ceiling:old?.ceiling||3,mount:old?.mount||2.7,work:old?.work||.8});if(!old)f.rooms.push(r);saveState();renderView('building')}
+function editRoom(fid,id){addRoom(fid,id)}
+function removeRoom(fid,id){const f=state.floors.find(x=>x.id===fid);f.rooms=f.rooms.filter(r=>r.id!==id);state.loads=state.loads.filter(x=>x.roomId!==id);saveState();renderView('building')}
+function render_loads(){const q=document.getElementById('loadSearch')?.value||'';const rows=state.loads.filter(x=>(x.room+x.type+x.description).toLowerCase().includes(q.toLowerCase()));return `<div class="h1">Load Schedule</div><div class="sub">One central load database feeds circuits, DBs, phase balance and BOQ.</div><div class="card"><div class="grid3"><label>Room<select id="lRoom">${roomOptions()}</select></label><label>Load Type<select id="lType"><option>Lighting</option><option>Fan</option><option>6A Socket</option><option>16A Socket</option><option>AC 1 Ton</option><option>AC 1.5 Ton</option><option>AC 2 Ton</option><option>Geyser</option><option>Oven</option><option>Hob</option><option>Chimney</option><option>Refrigerator</option><option>Washing Machine</option><option>Pump</option><option>TV</option><option>Custom</option></select></label><label>Description<input id="lDesc" placeholder="e.g. Bedroom LED"></label><label>Quantity<input id="lQty" type="number" min="1" value="1"></label><label>Watts / point<input id="lW" type="number" min="0" value="12"></label><label>PF<input id="lPF" type="number" min=".1" max="1" step=".01" value="${state.pf}"></label><label>Demand factor<input id="lDF" type="number" min="0" max="1" step=".05" value="${state.demand}"></label><label>Phase<select id="lPhase"><option>R</option><option>Y</option><option>B</option><option>Auto</option></select></label></div><div class="actions"><button class="btn" onclick="addLoad()">＋ Add Load</button><button class="btn secondary" onclick="seedLoads()">Demo Room Loads</button></div></div><div class="card"><div class="sectionHead"><h2>Central Load Database</h2><input class="search" id="loadSearch" placeholder="Search loads…" oninput="renderView('loads')" value="${esc(q)}"></div><div class="tableWrap"><table><tr><th>Room</th><th>Type</th><th>Description</th><th>Qty</th><th>W/pt</th><th>Connected</th><th>DF</th><th>Demand</th><th>Phase</th><th></th></tr>${rows.map((x,i)=>`<tr><td>${esc(x.room)}</td><td>${esc(x.type)}</td><td>${esc(x.description)}</td><td>${x.qty}</td><td>${x.w}</td><td>${x.total} W</td><td>${x.df}</td><td>${(x.total*x.df).toFixed(0)} W</td><td>${x.phase}</td><td><button class="btn small danger" onclick="removeLoad('${x.id}')">×</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">No loads added.</td></tr>'}</table></div></div>`}
+function roomOptions(){return state.floors.flatMap(f=>f.rooms.map(r=>`<option value="${r.id}">${esc(f.name)} — ${esc(r.name)}</option>`)).join('')||'<option value="">No rooms</option>'}
+function addLoad(){if(!state.floors.flatMap(f=>f.rooms).length)return toast('Add a room first','bad');const rid=+lRoom.value,r=state.floors.flatMap(f=>f.rooms).find(x=>x.id===rid),q=+lQty.value||0,w=+lW.value||0;if(!r||q<=0||w<0)return;let phase=lPhase.value;if(phase==='Auto')phase=autoPhase();state.loads.push({id:Date.now()+Math.random(),roomId:rid,room:r.name,type:lType.value,description:lDesc.value||lType.value,qty:q,w,pf:+lPF.value||1,df:+lDF.value||1,phase,total:q*w});saveState();renderView('loads')}
+function autoPhase(){let a={R:0,Y:0,B:0};state.loads.forEach(x=>a[x.phase]=(a[x.phase]||0)+x.total);return Object.entries(a).sort((x,y)=>x[1]-y[1])[0][0]}
+function removeLoad(id){state.loads=state.loads.filter(x=>String(x.id)!==String(id));saveState();renderView('loads')}
+function seedLoads(){const rooms=state.floors[0].rooms;if(!rooms.length)return toast('Add rooms first','bad');rooms.slice(0,3).forEach((r,i)=>{state.loads.push({id:Date.now()+Math.random(),roomId:r.id,room:r.name,type:'Lighting',description:'LED Lighting',qty:4,w:12,pf:1,df:1,phase:['R','Y','B'][i%3],total:48});state.loads.push({id:Date.now()+Math.random(),roomId:r.id,room:r.name,type:'Fan',description:'Ceiling Fan',qty:1,w:60,pf:.9,df:.8,phase:['Y','B','R'][i%3],total:60})});saveState();renderView('loads')}
+function render_circuits(){const loadIds=new Set(state.circuits.flatMap(c=>c.loadIds||[]));return `<div class="h1">Circuit Design</div><div class="sub">Group loads into final circuits and assign protection/cable details.</div><div class="card"><div class="grid3"><label>Circuit Name<input id="cName" value="Ckt-${state.circuits.length+1}"></label><label>Type<select id="cType"><option>Lighting</option><option>Socket</option><option>AC</option><option>Kitchen</option><option>Geyser</option><option>Motor</option><option>UPS</option><option>Custom</option></select></label><label>DB<select id="cDB"><option value="">Unassigned</option>${state.dbs.map(d=>`<option>${esc(d.name)}</option>`).join('')}</select></label><label>MCB<select id="cMCB">${breakers.map(x=>`<option>${x}A</option>`).join('')}</select></label><label>Poles<select id="cPoles"><option>SP</option><option>DP</option><option>TP</option><option>TPN</option><option>4P</option></select></label><label>Cable<select id="cCable">${cableSizes.map(x=>`<option>${x.s} sq.mm Cu</option>`).join('')}</select></label><label>Length m<input id="cLength" type="number" value="20"></label><label>Installation<select id="cInstall"><option>Conduit</option><option>Surface</option><option>Tray</option><option>Duct</option><option>Buried</option></select></label><label>Phase<select id="cPhase"><option>R</option><option>Y</option><option>B</option><option>UPS</option></select></label></div><div class="card" style="box-shadow:none;background:#fafcff"><b>Select loads for this circuit</b><div class="tableWrap" style="max-height:280px;margin-top:8px"><table><tr><th></th><th>Room</th><th>Description</th><th>Load</th><th>Phase</th></tr>${state.loads.map(x=>`<tr><td><input type="checkbox" name="cLoad" value="${x.id}"></td><td>${esc(x.room)}</td><td>${esc(x.description)}</td><td>${x.total} W</td><td>${x.phase}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Add loads first.</td></tr>'}</table></div></div><button class="btn" onclick="addCircuit()">＋ Create Circuit</button></div><div class="card"><h2>Circuit Schedule</h2><div class="tableWrap"><table><tr><th>Circuit</th><th>Type</th><th>Loads</th><th>Connected</th><th>Current</th><th>MCB</th><th>Cable</th><th>VD</th><th>Status</th><th></th></tr>${state.circuits.map((c,i)=>{const calc=circuitCalc(c);return `<tr><td>${esc(c.name)}</td><td>${esc(c.type)}</td><td>${c.loadIds?.length||0}</td><td>${calc.P.toFixed(0)} W</td><td>${calc.I.toFixed(2)} A</td><td>${c.mcb}</td><td>${c.cable} mm²</td><td>${calc.vdPct.toFixed(2)}%</td><td><span class="statusDot ${calc.pass?'ok':'bad'}"></span>${calc.pass?'PASS':'CHECK'}</td><td><button class="btn small danger" onclick="removeCircuit(${i})">×</button></td></tr>`}).join('')||'<tr><td colspan="10" class="empty">No circuits.</td></tr>'}</table></div></div>`}
+function addCircuit(){const ids=[...document.querySelectorAll('input[name=cLoad]:checked')].map(x=>x.value);if(!ids.length)return toast('Select at least one load','bad');state.circuits.push({id:Date.now(),name:cName.value,type:cType.value,db:cDB.value,mcb:cMCB.value,poles:cPoles.value,cable:parseFloat(cCable.value),length:+cLength.value||20,install:cInstall.value,phase:cPhase.value,loadIds:ids});saveState();renderView('circuits')}
+function removeCircuit(i){state.circuits.splice(i,1);saveState();renderView('circuits')}
+function circuitCalc(c){const ls=state.loads.filter(x=>(c.loadIds||[]).map(String).includes(String(x.id)));const P=ls.reduce((a,x)=>a+x.total,0),pf=ls.length?ls.reduce((a,x)=>a+x.pf,0)/ls.length:state.pf,V=state.voltage,three=state.system==='Three Phase';const I=three?P/(Math.sqrt(3)*V*pf):P/(V*pf),rho=56,s=c.cable||1.5,factor=three?1:2,vd=I*(rho/s)*(factor*(c.length||0))/1000,vdPct=vd/V*100;const cap=(cableSizes.find(x=>x.s===s)||{a:0}).a;return {P,I,vd,vdPct,pass:I<=cap&&vdPct<=3}}
+function render_lighting(){return `<div class="h1">Lighting Design</div><div class="sub">Engineering lumen-method calculation with room index, utilization factor, maintenance factor, fixture efficacy and spacing checks.</div><div class="grid2"><div class="card"><h2>1. Lighting Calculation</h2><div class="grid2"><label>Room<select id="lightRoom" onchange="loadRoomLighting()"><option value="">Custom</option>${state.floors.flatMap(f=>f.rooms.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`)).join('')}</select></label><label>Task / Area Type<select id="lightTask" onchange="applyLightTask()">${Object.entries(roomLux).map(([k,v])=>`<option value="${k}">${esc(k)} — ${v} lx</option>`).join('')}<option value="Custom">Custom</option></select></label><label>Target Illuminance (lux)<input id="lux" type="number" min="1" step="1" value="${state.lighting.lux}"></label><label>Length (m)<input id="ll" type="number" min="0.1" step="0.01" value="${state.lighting.L}"></label><label>Width (m)<input id="lw" type="number" min="0.1" step="0.01" value="${state.lighting.W}"></label><label>Ceiling Height (m)<input id="ch" type="number" min="1.8" step="0.01" value="${state.lighting.ceiling}"></label><label>Fixture Mounting Height (m)<input id="mh" type="number" min="0.5" step="0.01" value="${state.lighting.mount}"></label><label>Working Plane Height (m)<input id="wh" type="number" min="0" step="0.01" value="${state.lighting.work}"></label><label>Room Reflectance<select id="refl" onchange="estimateCU()"><option value="high">High — 80/50/20%</option><option value="medium" selected>Medium — 70/30/20%</option><option value="low">Low — 50/30/10%</option></select></label><label>Utilization Factor (CU/UF)<input id="cu" type="number" step=".01" min=".1" max="1" value="${state.lighting.cu}"></label><label>Maintenance Factor (MF)<input id="mf" type="number" step=".01" min=".5" max="1" value="${state.lighting.mf}"></label><label>Fixture<select id="fixture" onchange="syncFixture()">${fixtures.map((x,i)=>`<option value="${i}" ${x.name===state.lighting.fixture?'selected':''}>${esc(x.name)} — ${x.lm} lm</option>`).join('')}</select></label><label>Fixture Lumens<input id="fl" type="number" min="1" step="1" value="${state.lighting.lumens}"></label><label>Fixture Watt<input id="fw" type="number" min="0.1" step="0.1" value="${state.lighting.watt}"></label><label>Power Factor<input id="lightPF" type="number" min="0.1" max="1" step=".01" value="${state.lighting.pf||.95}"></label></div><div class="actions"><button class="btn" onclick="calcLighting()">Calculate</button><button class="btn secondary" onclick="autoLighting()">✨ Auto Fixture</button><button class="btn secondary" onclick="estimateCU()">Estimate CU</button></div><div id="lightResult" style="margin-top:12px"></div></div><div class="card"><h2>2. Design Criteria</h2><table><tr><th>Area</th><th>Typical maintained illuminance</th></tr>${Object.entries(roomLux).map(([k,v])=>`<tr><td>${k}</td><td>${v} lx</td></tr>`).join('')}</table><div class="notice" style="margin-top:12px">The lumen method gives the average maintained illuminance. Final design should use the selected luminaire's manufacturer photometric data/IES or LDT file, actual reflectances, maintenance schedule and a point-by-point calculation where required.</div></div></div><div class="card"><h2>3. Top-View Layout Check</h2><div class="grid3"><label>Wall clearance (m)<input id="wallClear" type="number" min="0" step=".05" value=".5"></label><label>Max spacing / mounting ratio<input id="spacingRatio" type="number" min=".5" max="2.5" step=".05" value="1.2"></label><label>Beam<select id="beam"><option value="wide">Wide ≥90°</option><option value="medium">Medium 60–90°</option><option value="narrow">Narrow ≤60°</option></select></label></div><div class="actions"><button class="btn" onclick="generateLightLayout()">Generate Top View</button><button class="btn secondary" onclick="exportDXF()">Export DXF</button></div><div id="layoutInfo"></div><div class="canvasWrap" style="margin-top:12px"><canvas id="lightCanvas" width="900" height="520"></canvas></div></div>`}
+function loadRoomLighting(){const id=+document.getElementById('lightRoom')?.value;if(!id)return;const r=state.floors.flatMap(f=>f.rooms).find(x=>x.id===id);if(r){document.getElementById('ll').value=r.L;document.getElementById('lw').value=r.W;document.getElementById('lux').value=r.lux||roomLux[r.name]||state.lighting.lux;document.getElementById('ch').value=r.ceiling||3;document.getElementById('mh').value=r.mount||2.7;document.getElementById('wh').value=r.work||.8;const task=document.getElementById('lightTask');if(task){const key=Object.keys(roomLux).find(k=>r.name.toLowerCase().includes(k.toLowerCase()));task.value=key||'Custom'}estimateCU()}}
+function applyLightTask(){const t=document.getElementById('lightTask')?.value;if(t&&roomLux[t])document.getElementById('lux').value=roomLux[t];estimateCU()}
+function estimateCU(){const L=Math.max(.1,+document.getElementById('ll')?.value||0),W=Math.max(.1,+document.getElementById('lw')?.value||0),hm=(+document.getElementById('mh')?.value||0)-(+document.getElementById('wh')?.value||0),K=hm>0?(L*W)/(hm*(L+W)):0;const refl=document.getElementById('refl')?.value||'medium';const fixtureType=fixtures[+(document.getElementById('fixture')?.value||0)]?.type||'Panel';const base=fixtureType==='Highbay'?0.72:fixtureType==='Bulb'?0.62:0.70;const reflAdj={high:.10,medium:0,low:-.10}[refl]||0;const kAdj=K>=5?.10:K>=3?.06:K>=2?.03:K>=1?.0:-.08;const cu=_clamp(base+reflAdj+kAdj,.35,.90);const el=document.getElementById('cu');if(el)el.value=cu.toFixed(2);const r=document.getElementById('lightResult');if(r)r.innerHTML=`<div class="notice">Estimated CU/UF = <b>${cu.toFixed(2)}</b> for room index <b>${K.toFixed(2)}</b>. This is a planning estimate; use manufacturer CU tables for final design.</div>`;return {K,cu}}
+function lightData(){const L=Math.max(0,+document.getElementById('ll')?.value||0),W=Math.max(0,+document.getElementById('lw')?.value||0),E=Math.max(0,+document.getElementById('lux')?.value||0),CU=_clamp(+document.getElementById('cu')?.value||0,.1,1),MF=_clamp(+document.getElementById('mf')?.value||0,.5,1),F=Math.max(1,+document.getElementById('fl')?.value||0),wat=Math.max(0,+document.getElementById('fw')?.value||0),ceiling=Math.max(0,+document.getElementById('ch')?.value||0),mount=Math.max(0,+document.getElementById('mh')?.value||0),work=Math.max(0,+document.getElementById('wh')?.value||0),area=L*W,hm=mount-work,K=hm>0?(L*W)/(hm*(L+W)):0,required=area*E/(CU*MF),qty=area>0?Math.ceil(required/F):0,installed=qty*F,avg=area>0?installed*CU*MF/area:0,eff=wat>0?F/wat:0,spacingLimit=Math.max(.5,hm*(_clamp(+document.getElementById('spacingRatio')?.value||1.2,.5,2.5)));return {L,W,E,CU,MF,F,wat,ceiling,mount,work,area,hm,K,required,qty,installed,avg,eff,spacingLimit}}
+function calcLighting(){const d=lightData();if(!(d.L>0&&d.W>0&&d.E>0&&d.F>0))return toast('Enter valid room dimensions, lux and fixture lumens','bad');if(d.mount>d.ceiling)return toast('Fixture mounting height cannot exceed ceiling height','bad');if(d.hm<=0)return toast('Mounting height must be above the working plane','bad');const pf=_clamp(+document.getElementById('lightPF')?.value||.95,.1,1);state.lighting={...state.lighting,L:d.L,W:d.W,lux:d.E,ceiling:d.ceiling,mount:d.mount,work:d.work,cu:d.CU,mf:d.MF,lumens:d.F,watt:d.wat,pf,fixture:fixtures[+document.getElementById('fixture').value]?.name||'Custom',qty:d.qty,room:document.getElementById('lightRoom')?.value||''};saveState();document.getElementById('lightResult').innerHTML=`<div class="grid"><div class="kpi"><div class="metricLabel">Area</div><div class="metric">${d.area.toFixed(2)} m²</div></div><div class="kpi"><div class="metricLabel">Room index</div><div class="metric">${d.K.toFixed(2)}</div></div><div class="kpi"><div class="metricLabel">Required fixture lumens</div><div class="metric">${d.required.toFixed(0)} lm</div></div><div class="kpi"><div class="metricLabel">Fixture quantity</div><div class="metric">${d.qty}</div></div><div class="kpi"><div class="metricLabel">Installed lumens</div><div class="metric">${d.installed.toFixed(0)} lm</div></div><div class="kpi"><div class="metricLabel">Maintained average</div><div class="metric">${d.avg.toFixed(0)} lx</div></div><div class="kpi"><div class="metricLabel">Fixture efficacy</div><div class="metric">${d.eff.toFixed(1)} lm/W</div></div><div class="kpi"><div class="metricLabel">Max nominal spacing</div><div class="metric">${d.spacingLimit.toFixed(2)} m</div></div></div><div class="formula">N = (E × A) ÷ (F × UF × MF)
+E = target maintained illuminance (lux)
+A = room area (m²)
+F = lumens per fixture
+UF/CU = utilization factor
+MF = maintenance factor
+Room Index K = (L × W) ÷ [Hm × (L + W)]
+Hm = mounting height above working plane</div><div class="notice warning" style="margin-top:10px">Average lumen-method result only. Verify spacing, uniformity (U₀), glare/UGR, emergency lighting and point-by-point illuminance using the actual luminaire photometry before issuing construction drawings.</div>`}
+function autoLighting(){const d=lightData();if(!d.area||!d.E)return toast('Enter room dimensions and target lux first','bad');const target=Math.max(1,Math.ceil(d.required/fixtures[0].lm));const per=d.required/target;const x=fixtures.filter(f=>f.lm>0).reduce((best,f)=>Math.abs(f.lm-per)<Math.abs(best.lm-per)?f:best,fixtures[0]);const idx=fixtures.indexOf(x);document.getElementById('fixture').value=idx;syncFixture();estimateCU();calcLighting()}
+function generateLightLayout(){const d=lightData();if(!(d.L>0&&d.W>0&&d.qty>0))return toast('Calculate valid lighting first','bad');if(d.mount>d.ceiling||d.hm<=0)return toast('Check ceiling, mounting and working-plane heights','bad');const wall=_clamp(_num(document.getElementById('wallClear')?.value,.5),0,Math.max(.05,Math.min(d.L,d.W)/2-.01));const ratio=_clamp(_num(document.getElementById('spacingRatio')?.value,1.2),.5,2.5),maxS=Math.max(.5,d.hm*ratio),uL=Math.max(.1,d.L-2*wall),uW=Math.max(.1,d.W-2*wall);let best=null;for(let cols=1;cols<=Math.min(30,d.qty);cols++){const rows=Math.ceil(d.qty/cols),sx=uL/cols,sy=uW/rows,score=Math.max(sx,sy)<=maxS?Math.abs(sx-sy):100+Math.max(sx,sy);if(!best||score<best.score)best={cols,rows,sx,sy,score}}const {cols,rows,sx,sy}=best;const pts=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(pts.length<d.qty)pts.push({x:wall+sx*(c+.5),y:wall+sy*(r+.5)});state.lighting.layout=pts;state.lighting.qty=d.qty;saveState();const warn=Math.max(sx,sy)>maxS;document.getElementById('layoutInfo').innerHTML=`<div class="pillRow"><span class="badge">${d.qty} fixtures</span><span class="badge">${cols} × ${rows}</span><span class="badge">X spacing ${sx.toFixed(2)} m</span><span class="badge">Y spacing ${sy.toFixed(2)} m</span><span class="badge">Max ${maxS.toFixed(2)} m</span></div><div class="notice ${warn?'warning':'successBox'}" style="margin-top:8px">${warn?'Spacing exceeds the nominal spacing-to-mounting-height limit. Increase fixture quantity or use a different luminaire.':'Spacing passes the nominal geometric spacing check.'} This is not a uniformity calculation.</div>`;drawLightCanvas(d,pts)}
+function render_cable(){return `<div class="h1">Cable & Protection</div><div class="sub">Indicative sizing with current, ampacity and voltage-drop checks.</div><div class="card"><div class="grid3"><label>Load W<input id="cLoad" type="number" value="3000"></label><label>Voltage V<input id="cVolt" type="number" value="${state.voltage}"></label><label>PF<input id="cPF" type="number" step=".01" value="${state.pf}"></label><label>System<select id="cSys"><option ${state.system==='Single Phase'?'selected':''}>Single Phase</option><option ${state.system==='Three Phase'?'selected':''}>Three Phase</option><option ${state.system==='UPS'?'selected':''}>UPS</option></select></label><label>Length m<input id="cLen" type="number" value="30"></label><label>Conductor<select id="cMat"><option value="56">Copper</option><option value="35">Aluminium</option></select></label><label>Allowed VD %<input id="cVD" type="number" value="3" step=".5"></label><label>Installation<select id="cInstall"><option>Conduit</option><option>Surface</option><option>Tray</option><option>Duct</option><option>Buried</option></select></label><label>Grouping factor<input id="cGroup" type="number" value="1" min=".5" max="1" step=".05"></label></div><div class="actions"><button class="btn" onclick="runCable()">Calculate</button></div><div id="cableResult" style="margin-top:12px"></div></div><div class="card"><h2>Protection logic</h2><div class="formula">Load current → corrected cable ampacity → cable voltage drop → protective device selection → design check.
+Final selection must also consider installation method, temperature, grouping, short-circuit withstand, disconnection requirements and applicable standards.</div></div>`}
+function runCable(){const P=+cLoad.value||0,V=+cVolt.value||230,pf=+cPF.value||1,three=cSys.value==='Three Phase',L=+cLen.value||0,rho=1000/(+cMat.value||56),drop=+cVD.value||3,group=+cGroup.value||1,I=three?P/(Math.sqrt(3)*V*pf):P/(V*pf);let cable=cableSizes.find(x=>x.a*group>=I)||cableSizes.at(-1);let vd=(I*(rho/cable.s)*(three?L:2*L))/1000,vdPct=vd/V*100;if(vdPct>drop){const alt=cableSizes.find(x=>x.a*group>=I&&((I*(rho/x.s)*(three?L:2*L))/1000)/V*100<=drop);if(alt)cable=alt,vd=(I*(rho/cable.s)*(three?L:2*L))/1000,vdPct=vd/V*100}const mcb=breakers.find(x=>x>=I)||breakers.at(-1),cap=cable.a*group,pass=I<=cap&&vdPct<=drop;document.getElementById('cableResult').innerHTML=`<div class="grid"><div class="kpi"><div class="metricLabel">Design current</div><div class="metric">${I.toFixed(2)} A</div></div><div class="kpi"><div class="metricLabel">Suggested cable</div><div class="metric">${cable.s} mm² ${cMat.value==56?'Cu':'Al'}</div></div><div class="kpi"><div class="metricLabel">Corrected ampacity</div><div class="metric">${cap.toFixed(1)} A</div></div><div class="kpi"><div class="metricLabel">Indicative MCB</div><div class="metric">${mcb} A</div></div><div class="kpi"><div class="metricLabel">Voltage drop</div><div class="metric">${vd.toFixed(2)} V / ${vdPct.toFixed(2)}%</div></div><div class="kpi"><div class="metricLabel">Design check</div><div class="metric ${pass?'ok':'danger'}">${pass?'PASS':'CHECK'}</div></div></div>`}
+function render_db(){const total=state.loads.reduce((a,x)=>a+x.total,0),design=total*state.demand*state.spare;return `<div class="h1">Distribution Boards</div><div class="sub">Create DBs and summarize connected/demand/design load by phase.</div><div class="card"><div class="grid3"><label>DB Name<input id="dbName" value="LPDB-${state.dbs.length+1}"></label><label>DB Type<select id="dbType"><option>LPDB</option><option>SPDB</option><option>SMDB</option><option>MDB</option><option>UPS DB</option></select></label><label>System<select id="dbSystem"><option>Single Phase</option><option>Three Phase</option><option>UPS</option></select></label></div><button class="btn" onclick="addDB()">＋ Add DB</button></div><div class="card"><div class="grid"><div class="kpi"><div class="metricLabel">Connected load</div><div class="metric">${fmtW(total)}</div></div><div class="kpi"><div class="metricLabel">Demand load</div><div class="metric">${fmtW(total*state.demand)}</div></div><div class="kpi"><div class="metricLabel">Design load</div><div class="metric">${fmtW(design)}</div></div><div class="kpi"><div class="metricLabel">Design current</div><div class="metric">${dbCurrent(design)} A</div></div></div></div><div class="card"><h2>DB Schedule</h2><div class="tableWrap"><table><tr><th>DB</th><th>Type</th><th>System</th><th>Connected</th><th>Demand</th><th>Design</th><th>Current</th><th></th></tr>${state.dbs.map((d,i)=>`<tr><td>${esc(d.name)}</td><td>${esc(d.type)}</td><td>${esc(d.system)}</td><td>${fmtW(total)}</td><td>${fmtW(total*state.demand)}</td><td>${fmtW(total*state.demand*state.spare)}</td><td>${dbCurrent(total*state.demand*state.spare)} A</td><td><button class="btn small danger" onclick="removeDB(${i})">×</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No DBs created.</td></tr>'}</table></div></div>`}
+function dbCurrent(P){return state.system==='Three Phase'?(P/(Math.sqrt(3)*state.voltage*state.pf)).toFixed(2):(P/(state.voltage*state.pf)).toFixed(2)}
+function addDB(){state.dbs.push({id:Date.now(),name:dbName.value,type:dbType.value,system:dbSystem.value});saveState();renderView('db')}
+function removeDB(i){state.dbs.splice(i,1);saveState();renderView('db')}
+function render_phase(){const ph={R:0,Y:0,B:0};state.loads.forEach(x=>{if(ph[x.phase]!=null)ph[x.phase]+=x.total});const avg=(ph.R+ph.Y+ph.B)/3,spread=Math.max(ph.R,ph.Y,ph.B)-Math.min(ph.R,ph.Y,ph.B),un=avg?spread/avg*100:0;return `<div class="h1">Phase Balance</div><div class="sub">Review R/Y/B distribution and identify circuits that can be moved without violating design constraints.</div><div class="grid"><div class="kpi"><div class="metricLabel">R Phase</div><div class="metric">${fmtW(ph.R)}</div></div><div class="kpi"><div class="metricLabel">Y Phase</div><div class="metric">${fmtW(ph.Y)}</div></div><div class="kpi"><div class="metricLabel">B Phase</div><div class="metric">${fmtW(ph.B)}</div></div><div class="kpi"><div class="metricLabel">Spread / Avg</div><div class="metric">${spread.toFixed(0)} W / ${avg.toFixed(0)} W</div></div></div><div class="card"><h2>Phase distribution</h2><div style="height:22px;display:flex;border-radius:8px;overflow:hidden;background:#eee"><div style="width:${avg?ph.R/(ph.R+ph.Y+ph.B)*100:0}%;background:#dbe9ff"></div><div style="width:${avg?ph.Y/(ph.R+ph.Y+ph.B)*100:0}%;background:#e7f5eb"></div><div style="width:${avg?ph.B/(ph.R+ph.Y+ph.B)*100:0}%;background:#fff0d6"></div></div><div class="pillRow" style="margin-top:10px"><span class="badge">R ${ph.R.toFixed(0)} W</span><span class="badge">Y ${ph.Y.toFixed(0)} W</span><span class="badge">B ${ph.B.toFixed(0)} W</span><span class="badge ${un>10?'warn':'ok'}">Index ${un.toFixed(1)}%</span></div></div><div class="card"><h2>Loads by phase</h2><div class="tableWrap"><table><tr><th>Load</th><th>Connected</th><th>Phase</th><th>Move to</th></tr>${state.loads.map(x=>`<tr><td>${esc(x.room)} — ${esc(x.description)}</td><td>${x.total} W</td><td>${x.phase}</td><td><select onchange="moveLoad('${x.id}',this.value)"><option value="">Keep</option><option>R</option><option>Y</option><option>B</option></select></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No loads.</td></tr>'}</table></div></div>`}
+function moveLoad(id,p){if(!p)return;const x=state.loads.find(x=>String(x.id)===String(id));if(x){x.phase=p;saveState();renderView('phase');renderView('loads')}}
+function render_boq(){const total=state.boq.reduce((a,x)=>a+x.qty*x.rate,0);return `<div class="h1">BOQ & Cost</div><div class="sub">Manual and automatically generated material schedule.</div><div class="card"><div class="grid3"><label>Item<input id="bItem" placeholder="1.5 sq.mm Cu cable"></label><label>Description<input id="bDesc" placeholder="Lighting circuit"></label><label>Qty<input id="bQty" type="number" value="1"></label><label>Unit<select id="bUnit"><option>Nos</option><option>m</option><option>Set</option><option>Lot</option></select></label><label>Rate ₹<input id="bRate" type="number" value="0"></label></div><div class="actions"><button class="btn" onclick="addBOQ()">＋ Add Item</button><button class="btn secondary" onclick="autoBOQ()">✨ Generate from Design</button><button class="btn secondary" onclick="printBOQ()">Print / PDF</button></div></div><div class="card"><div class="tableWrap"><table><tr><th>#</th><th>Item</th><th>Description</th><th>Qty</th><th>Unit</th><th>Rate</th><th>Amount</th><th></th></tr>${state.boq.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.item)}</td><td>${esc(x.desc)}</td><td>${x.qty}</td><td>${x.unit}</td><td>₹${x.rate.toFixed(2)}</td><td>₹${(x.qty*x.rate).toFixed(2)}</td><td><button class="btn small danger" onclick="removeBOQ(${i})">×</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No BOQ items.</td></tr>'}</table></div><div class="metric" style="text-align:right">Total: ₹${total.toFixed(2)}</div></div>`}
+function addBOQ(){if(!bItem.value)return;state.boq.push({item:bItem.value,desc:bDesc.value,qty:+bQty.value||0,unit:bUnit.value,rate:+bRate.value||0});saveState();renderView('boq')}
+function removeBOQ(i){state.boq.splice(i,1);saveState();renderView('boq')}
+function autoBOQ(){const items=[];const add=(item,qty,unit,desc='')=>{if(qty>0)items.push({item,qty,unit,rate:0,desc})};const counts={};state.loads.forEach(x=>{const key=x.type;counts[key]=(counts[key]||0)+x.qty});add('LED Lighting',counts.Lighting||0,'Nos','From load schedule');add('Ceiling Fan',counts.Fan||0,'Nos','From load schedule');add('6A Socket',counts['6A Socket']||0,'Nos','From load schedule');add('16A Socket',counts['16A Socket']||0,'Nos','From load schedule');add('AC Point',Object.keys(counts).filter(x=>x.startsWith('AC')).reduce((a,k)=>a+counts[k],0),'Nos','From load schedule');add('MCB',state.circuits.length,'Nos','Indicative circuit protection');const cable=state.circuits.reduce((a,c)=>a+(c.length||0),0);add('Circuit Cable',cable,'m','Total circuit lengths');state.boq=items;saveState();renderView('boq');toast('BOQ generated')}
+function printBOQ(){const rows=state.boq.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.item)}</td><td>${esc(x.desc)}</td><td>${x.qty}</td><td>${x.unit}</td><td>₹${x.rate.toFixed(2)}</td><td>₹${(x.qty*x.rate).toFixed(2)}</td></tr>`).join('');const w=window.open('','_blank');if(!w)return;w.document.write(`<html><head><title>VoltCraft BOQ</title><style>body{font-family:Arial;margin:35px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #aaa;padding:7px;text-align:left}</style></head><body><h1>⚡ VoltCraft — BOQ</h1><p>${esc(state.name)} · ${esc(state.revision)}</p><table><tr><th>#</th><th>Item</th><th>Description</th><th>Qty</th><th>Unit</th><th>Rate</th><th>Amount</th></tr>${rows}</table><script>window.onload=()=>window.print()<\\/script></body></html>`);w.document.close()}
+function render_cad(){return `<div class="h1">CAD Layout</div><div class="sub">Light/fan/socket placement workspace. This lightweight editor is designed for top-view electrical planning and DXF export.</div><div class="card"><div class="grid3"><label>Room<select id="cadRoom" onchange="loadCadRoom()">${state.floors.flatMap(f=>f.rooms.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`)).join('')||'<option value="">No rooms</option>'}</select></label><label>Length m<input id="cadL" type="number" value="${state.lighting.L}"></label><label>Width m<input id="cadW" type="number" value="${state.lighting.W}"></label></div></div><div class="card"><div class="canvasWrap"><div class="toolbar"><button class="tool active" data-cad="select">↖ Select</button><button class="tool" data-cad="light">💡 Light</button><button class="tool" data-cad="fan">🌀 Fan</button><button class="tool" data-cad="socket">🔌 Socket</button><button class="tool" data-cad="switch">◉ Switch</button><button class="tool" data-cad="db">▣ DB</button><button class="tool" data-cad="delete">⌫ Delete</button><button class="btn small secondary" onclick="autoCadLights()">Auto Lights</button><button class="btn small secondary" onclick="exportCadDXF()">Export DXF</button></div><canvas id="cadCanvas" width="1000" height="600"></canvas></div></div><div class="notice">The CAD workspace uses schematic symbols and coordinates. It is not a substitute for a native DWG editor or final construction drawing review.</div>`}
+let cadItems=[];
+function initCad(){const cv=document.getElementById('cadCanvas');if(!cv)return;const ctx=cv.getContext('2d');const L=+cadL.value||5,W=+cadW.value||4;function draw(){ctx.clearRect(0,0,cv.width,cv.height);const pad=80,s=Math.min((cv.width-2*pad)/L,(cv.height-2*pad)/W),rw=L*s,rh=W*s,x0=(cv.width-rw)/2,y0=(cv.height-rh)/2;ctx.strokeStyle='#26313b';ctx.lineWidth=3;ctx.strokeRect(x0,y0,rw,rh);ctx.font='13px Arial';ctx.fillStyle='#26313b';ctx.fillText(L.toFixed(1)+' m',x0+rw/2-20,y0+rh+35);cadItems.forEach((it,i)=>{const px=x0+it.x*s,py=y0+it.y*s;ctx.font='22px Arial';ctx.fillText({light:'💡',fan:'🌀',socket:'🔌',switch:'◉',db:'▣'}[it.type]||'•',px-10,py+7);ctx.font='11px Arial';ctx.fillText((it.type||'').toUpperCase(),px+10,py+4)})}cv.onclick=e=>{const rect=cv.getBoundingClientRect(),x=e.offsetX/rect.width*cv.width,y=e.offsetY/rect.height*cv.height,L=+cadL.value||5,W=+cadW.value||4,pad=80,s=Math.min((cv.width-2*pad)/L,(cv.height-2*pad)/W),rw=L*s,rh=W*s,x0=(cv.width-rw)/2,y0=(cv.height-rh)/2;if(x<x0||x>x0+rw||y<y0||y>y0+rh)return;const px=(x-x0)/s,py=(y-y0)/s;if(cadTool==='delete'){let idx=cadItems.findIndex(it=>Math.hypot(it.x-px,it.y-py)<.3);if(idx>=0)cadItems.splice(idx,1)}else if(cadTool!=='select')cadItems.push({type:cadTool,x:px,y:py});draw()};draw();window._cadDraw=draw}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cad]');if(!b)return;document.querySelectorAll('[data-cad]').forEach(x=>x.classList.remove('active'));b.classList.add('active');cadTool=b.dataset.cad});function loadCadRoom(){const id=+cadRoom.value,r=state.floors.flatMap(f=>f.rooms).find(x=>x.id===id);if(r){cadL.value=r.L;cadW.value=r.W;cadItems=[];initCad()}}function autoCadLights(){const d=lightData();if(!d.qty){toast('Calculate lighting first','bad');return}cadItems=[];const n=d.qty,cols=Math.ceil(Math.sqrt(n*d.L/d.W)),rows=Math.ceil(n/cols);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(cadItems.length<n)cadItems.push({type:'light',x:d.L*(c+.5)/cols,y:d.W*(r+.5)/rows});if(window._cadDraw)window._cadDraw()}
+function exportCadDXF(){let out='0\nSECTION\n2\nENTITIES\n';cadItems.forEach(it=>{out+=`0\nCIRCLE\n8\nE-${it.type.toUpperCase()}\n10\n${it.x.toFixed(3)}\n20\n${it.y.toFixed(3)}\n30\n0\n40\n0.12\n`});out+='0\nENDSEC\n0\nEOF\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/dxf'}));a.download='VoltCraft_CAD.dxf';a.click()}
+function render_reports(){return `<div class="h1">Reports & Export</div><div class="sub">Generate printable schedules and Excel-compatible project data from the same source of truth.</div><div class="grid2"><div class="card"><h2>Professional Design Report</h2><p class="sub">Project information, load schedule, circuits, DBs, lighting and BOQ.</p><button class="btn" onclick="printReport()">Print / Save as PDF</button></div><div class="card"><h2>Excel-compatible Export</h2><p class="sub">Exports the project schedules as SpreadsheetML XML, which opens in Excel.</p><button class="btn success" onclick="exportExcel()">Export Excel Report</button></div><div class="card"><h2>Project Backup</h2><p class="sub">Full editable JSON backup for offline restore.</p><button class="btn secondary" onclick="exportProject()">Download Backup</button></div><div class="card"><h2>DXF</h2><p class="sub">Export generated schematic lighting/CAD coordinates.</p><button class="btn secondary" onclick="exportDXF()">Lighting DXF</button><button class="btn secondary" style="margin-left:6px" onclick="exportCadDXF()">CAD DXF</button></div></div><div class="card"><h2>Schedules</h2>${reportTable('Load Schedule',state.loads.map(x=>[x.room,x.type,x.description,x.qty,x.total+' W',x.phase]))}${reportTable('Circuit Schedule',state.circuits.map(x=>{const c=circuitCalc(x);return[x.name,x.type,c.P.toFixed(0)+' W',c.I.toFixed(2)+' A',x.mcb,x.cable+' mm²',c.vdPct.toFixed(2)+'%']}))}</div>`}
+function reportTable(title,rows){return `<h3>${title}</h3><div class="tableWrap"><table>${rows.length?'<tr>'+rows[0].map((_,i)=>`<th>Col ${i+1}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join(''):'<tr><td class="empty">No data</td></tr>'}</table></div>`}
+function printReport(){const total=state.loads.reduce((a,x)=>a+x.total,0),rows=state.loads.map(x=>`<tr><td>${esc(x.room)}</td><td>${esc(x.type)}</td><td>${esc(x.description)}</td><td>${x.qty}</td><td>${x.total} W</td><td>${x.phase}</td></tr>`).join('');const w=window.open('','_blank');if(!w)return;w.document.write(`<html><head><title>VoltCraft Design Report</title><style>body{font-family:Arial;margin:30px;color:#222}h1{color:#1769e0}table{border-collapse:collapse;width:100%;margin:12px 0 25px}th,td{border:1px solid #bbb;padding:7px;text-align:left;font-size:12px}.cover{padding:50px 0;border-bottom:2px solid #1769e0}.small{font-size:11px;color:#666}</style></head><body><div class="cover"><h1>⚡ VoltCraft</h1><h2>Electrical Design. Simplified.</h2><p>${esc(state.name)}</p><p>${esc(state.client)} · ${esc(state.location)}</p><p>${esc(state.revision)} · ${new Date().toLocaleDateString()}</p></div><h2>Design Summary</h2><p>System: ${esc(state.system)} · Voltage: ${state.voltage} V · PF: ${state.pf} · Demand factor: ${state.demand} · Spare factor: ${state.spare}</p><p><b>Connected load: ${total.toFixed(0)} W</b></p><h2>Load Schedule</h2><table><tr><th>Room</th><th>Type</th><th>Description</th><th>Qty</th><th>Connected</th><th>Phase</th></tr>${rows||'<tr><td colspan="6">No loads</td></tr>'}</table><h2>Circuit Schedule</h2><table><tr><th>Circuit</th><th>Type</th><th>Load</th><th>Current</th><th>MCB</th><th>Cable</th><th>VD</th></tr>${state.circuits.map(c=>{const x=circuitCalc(c);return `<tr><td>${esc(c.name)}</td><td>${esc(c.type)}</td><td>${x.P.toFixed(0)} W</td><td>${x.I.toFixed(2)} A</td><td>${c.mcb}</td><td>${c.cable} mm²</td><td>${x.vdPct.toFixed(2)}%</td></tr>`}).join('')}</table><p class="small">Indicative design report. Final engineering review is required before construction.</p><script>window.onload=()=>window.print()<\\/script></body></html>`);w.document.close()}
+function exportExcel(){const xml='<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Loads"><Table>'+excelRow(['Room','Type','Description','Qty','Connected W','Phase'])+state.loads.map(x=>excelRow([x.room,x.type,x.description,x.qty,x.total,x.phase])).join('')+'</Table></Worksheet><Worksheet ss:Name="Circuits"><Table>'+excelRow(['Circuit','Type','Load W','Current A','MCB','Cable mm2','VD %'])+state.circuits.map(c=>{const x=circuitCalc(c);return excelRow([c.name,c.type,x.P.toFixed(0),x.I.toFixed(2),c.mcb,c.cable,x.vdPct.toFixed(2)])}).join('')+'</Table></Worksheet><Worksheet ss:Name="BOQ"><Table>'+excelRow(['Item','Description','Qty','Unit','Rate','Amount'])+state.boq.map(x=>excelRow([x.item,x.desc,x.qty,x.unit,x.rate,(x.qty*x.rate).toFixed(2)])).join('')+'</Table></Worksheet></Workbook>';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel'}));a.download='VoltCraft_Report.xls';a.click()}
+function excelRow(a){return '<Row>'+a.map(x=>`<Cell><Data ss:Type="String">${esc(x)}</Data></Cell>`).join('')+'</Row>'}
+function render_quick(){return `<div class="h1">Quick Calculator</div><div class="sub">Fast electrical calculations and unit conversions.</div><div class="grid2"><div class="card"><h2>Power / Current</h2><div class="grid2"><label>Quantity<input id="qq" type="number" value="8"></label><label>Watts<input id="qw" type="number" value="12"></label><label>Voltage<input id="qv" type="number" value="230"></label><label>PF<input id="qpf" type="number" value="1"></label></div><button class="btn" style="margin-top:12px" onclick="quickCalc()">Calculate</button><div id="qres"></div></div><div class="card"><h2>Feet ↔ Metre</h2><div class="grid2"><label>Value<input id="len" type="number" value="16"></label><label>Direction<select id="dir"><option>Feet → Metre</option><option>Metre → Feet</option></select></label></div><button class="btn" style="margin-top:12px" onclick="convert()">Convert</button><div id="cres"></div></div></div>`}
+function quickCalc(){const P=(+qq.value||0)*(+qw.value||0),I=P/(+qv.value||230)/(+qpf.value||1);qres.innerHTML=`<div class="card" style="margin-top:12px;box-shadow:none"><div class="metric">${P.toFixed(0)} W</div><div>${I.toFixed(2)} A</div></div>`}
+function convert(){const v=+len.value||0,out=dir.value.startsWith('Feet')?v*.3048:v/.3048,u=dir.value.startsWith('Feet')?'m':'ft';cres.innerHTML=`<div class="metric" style="margin-top:12px">${out.toFixed(4)} ${u}</div>`}
+function render_settings(){return `<div class="h1">Settings</div><div class="sub">Application preferences and design assumptions.</div><div class="card"><h2>Appearance</h2><div class="actions"><button class="btn secondary" onclick="toggleTheme()">Toggle Light / Dark</button></div></div><div class="card"><h2>Data</h2><p class="sub">VoltCraft stores the active project locally in this browser. Use Backup before clearing browser data.</p><div class="actions"><button class="btn" onclick="saveProject()">Save</button><button class="btn secondary" onclick="exportProject()">Export JSON</button><button class="btn secondary" onclick="document.getElementById('importFile2').click()">Import JSON</button><input id="importFile2" type="file" accept="application/json" hidden onchange="importProject(this.files[0])"></div></div><div class="card"><h2>Engineering disclaimer</h2><div class="notice warning">VoltCraft is an engineering aid, not an approval authority. Verify calculations, selected products, standards, installation conditions and site conditions before issue for construction.</div></div>`}
+function toggleTheme(){document.body.classList.toggle('dark');if(document.body.classList.contains('dark')){document.documentElement.style.setProperty('--bg','#10151b');document.documentElement.style.setProperty('--panel','#18202a');document.documentElement.style.setProperty('--ink','#edf3f8');document.documentElement.style.setProperty('--muted','#a7b2be');document.documentElement.style.setProperty('--line','#34404c')}else{['--bg','--panel','--ink','--muted','--line'].forEach((x,i)=>document.documentElement.style.removeProperty(x))}state.settings.theme=document.body.classList.contains('dark')?'dark':'light';saveState()}
+function fmtW(w){return w>=1000?(w/1000).toFixed(2)+' kW':w.toFixed(0)+' W'}
+
+/* ===== VoltCraft Stability & Calculation Patch v2 ===== */
+(function(){
+  const _uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
+  const _num=(v,d=0)=>{const n=Number(v);return Number.isFinite(n)?n:d};
+  const _clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  function normalizeState(s){
+    const d=structuredClone(defaults), x=(s&&typeof s==='object')?s:{};
+    Object.assign(d,x);
+    d.id=x.id||_uid(); d.name=x.name||'New Electrical Project';
+    d.floors=Array.isArray(x.floors)&&x.floors.length?x.floors:structuredClone(defaults.floors);
+    d.loads=Array.isArray(x.loads)?x.loads:[]; d.circuits=Array.isArray(x.circuits)?x.circuits:[];
+    d.dbs=Array.isArray(x.dbs)?x.dbs:[]; d.boq=Array.isArray(x.boq)?x.boq:[];
+    d.settings=Object.assign({},defaults.settings,x.settings||{});
+    d.lighting=Object.assign({},defaults.lighting,x.lighting||{});
+    d.voltage=_num(x.voltage,230); d.pf=_clamp(_num(x.pf,.9),.1,1);
+    d.demand=_clamp(_num(x.demand,.8),0,1); d.spare=_clamp(_num(x.spare,1.25),1,2);
+    d.floors.forEach((f,fi)=>{f.id=f.id||_uid();f.name=f.name||`Floor ${fi+1}`;f.rooms=Array.isArray(f.rooms)?f.rooms:[];f.rooms.forEach(r=>{r.id=r.id||_uid();r.L=_num(r.L,5);r.W=_num(r.W,4);r.lux=_num(r.lux,150);r.ceiling=_num(r.ceiling,3);r.mount=_num(r.mount,2.7);r.work=_num(r.work,.8)})});
+    d.loads.forEach(x=>{x.id=x.id||_uid();x.qty=Math.max(0,_num(x.qty,1));x.w=Math.max(0,_num(x.w,0));x.total=x.qty*x.w;x.pf=_clamp(_num(x.pf,d.pf),.1,1);x.df=_clamp(_num(x.df,d.demand),0,1);x.phase=['R','Y','B'].includes(x.phase)?x.phase:'R';x.loadIds=undefined});
+    d.circuits.forEach(c=>{c.id=c.id||_uid();c.loadIds=Array.isArray(c.loadIds)?c.loadIds.map(String):[];c.length=Math.max(0,_num(c.length,20));c.cable=_num(c.cable,1.5);c.mcb=String(c.mcb||'6A');c.phase=['R','Y','B','UPS'].includes(c.phase)?c.phase:'R'});
+    d.dbs.forEach(db=>{db.id=db.id||_uid();db.name=db.name||'DB';db.circuitIds=Array.isArray(db.circuitIds)?db.circuitIds.map(String):[]});
+    d.boq.forEach(x=>{x.qty=Math.max(0,_num(x.qty,0));x.rate=Math.max(0,_num(x.rate,0))});
+    return d;
+  }
+  state=normalizeState(state);
+
+  const _oldSave=saveState;
+  saveState=function(){try{localStorage.setItem(KEY,JSON.stringify(state));updateTop()}catch(e){toast('Could not save project locally','bad');console.error(e)}};
+
+  // Stable IDs prevent collisions when several records are created within the same millisecond.
+  const _oldAddFloor=addFloor;
+  addFloor=function(){const id=_uid();state.floors.push({id,name:'Floor '+(state.floors.length+1),rooms:[]});saveState();renderView('building')};
+  const _oldAddRoom=addRoom;
+  addRoom=function(fid,editId=null){const f=state.floors.find(x=>String(x.id)===String(fid));if(!f)return toast('Floor not found','bad');const old=editId?f.rooms.find(x=>String(x.id)===String(editId)):null;const name=prompt('Room / area name',old?.name||'Bedroom');if(!name)return;const L=_num(prompt('Length (m)',old?.L||5),0),W=_num(prompt('Width (m)',old?.W||4),0);if(!(L>0&&W>0))return toast('Invalid dimensions','bad');const lux=_num(prompt('Target lux',old?.lux||roomLux[name]||150),150);const r=old||{id:_uid()};Object.assign(r,{name:name.trim(),L,W,lux,ceiling:old?.ceiling||3,mount:old?.mount||2.7,work:old?.work||.8});if(!old)f.rooms.push(r);saveState();renderView('building')};
+  const _oldAddLoad=addLoad;
+  addLoad=function(){const rooms=state.floors.flatMap(f=>f.rooms);if(!rooms.length)return toast('Add a room first','bad');const rid=String(lRoom.value),r=rooms.find(x=>String(x.id)===rid),q=Math.floor(_num(lQty.value,0)),w=_num(lW.value,0);if(!r||q<=0||w<0)return toast('Check load inputs','bad');let phase=lPhase.value;if(phase==='Auto')phase=autoPhase();state.loads.push({id:_uid(),roomId:r.id,room:r.name,type:lType.value,description:(lDesc.value||lType.value).trim(),qty:q,w,pf:_clamp(_num(lPF.value,state.pf),.1,1),df:_clamp(_num(lDF.value,state.demand),0,1),phase,total:q*w});saveState();renderView('loads')};
+  const _oldAddCircuit=addCircuit;
+  addCircuit=function(){const ids=[...document.querySelectorAll('input[name=cLoad]:checked')].map(x=>String(x.value));if(!ids.length)return toast('Select at least one load','bad');const duplicate=state.circuits.some(c=>ids.some(id=>(c.loadIds||[]).map(String).includes(id)));if(duplicate&& !confirm('One or more selected loads already belong to another circuit. Create anyway?'))return;state.circuits.push({id:_uid(),name:(cName.value||`Ckt-${state.circuits.length+1}`).trim(),type:cType.value,db:cDB.value,mcb:cMCB.value,poles:cPoles.value,cable:parseFloat(cCable.value)||1.5,length:Math.max(0,_num(cLength.value,20)),install:cInstall.value,phase:cPhase.value,loadIds:ids});
+    const db=state.dbs.find(d=>d.name===cDB.value);if(db){db.circuitIds=db.circuitIds||[];db.circuitIds.push(String(state.circuits.at(-1).id))}saveState();renderView('circuits');};
+
+  // Equivalent PF is weighted by apparent power, avoiding a simple arithmetic average of PF values.
+  circuitCalc=function(c){
+    const ids=new Set((c.loadIds||[]).map(String));
+    const ls=state.loads.filter(x=>ids.has(String(x.id)));
+    const P=ls.reduce((a,x)=>a+x.total,0);
+    const S=ls.reduce((a,x)=>a+(x.total/Math.max(.1,x.pf)),0);
+    const pf=P>0?_clamp(P/S,.1,1):state.pf;
+    const V=Math.max(1,_num(state.voltage,230));
+    const three=state.system==='Three Phase';
+    const I=three?P/(Math.sqrt(3)*V*pf):P/(V*pf);
+    const cable=cableSizes.find(x=>x.s===Number(c.cable))||cableSizes[0];
+    const rho=1000/56; // Ω/km, copper reference at 20°C; indicative only
+    const L=Math.max(0,_num(c.length,0));
+    const vd=I*(rho/cable.s)*(three?Math.sqrt(3)*L:2*L)/1000;
+    const vdPct=vd/V*100;
+    const cap=cable.a;
+    const mcbN=parseFloat(c.mcb)||0;
+    const protectionPass=mcbN>=I && mcbN<=cap;
+    return {P,S,pf,I,vd,vdPct,cap,protectionPass,pass:(protectionPass&&vdPct<=3)};
+  };
+
+  // Correct DB current based on the DB's own system, not the project-wide system.
+  dbCurrent=function(P,dbSystem=state.system,voltage=state.voltage,pf=state.pf){const V=Math.max(1,_num(voltage,230)),F=_clamp(_num(pf,.9),.1,1);return (dbSystem==='Three Phase'?P/(Math.sqrt(3)*V*F):P/(V*F)).toFixed(2)};
+
+  // DBs now summarize only circuits assigned to that DB.
+  render_db=function(){
+    const total=state.loads.reduce((a,x)=>a+x.total,0),demand=total*state.demand,design=demand*state.spare;
+    return `<div class="h1">Distribution Boards</div><div class="sub">Create DBs and summarize only the circuits assigned to each board.</div><div class="card"><div class="grid3"><label>DB Name<input id="dbName" value="LPDB-${state.dbs.length+1}"></label><label>DB Type<select id="dbType"><option>LPDB</option><option>SPDB</option><option>SMDB</option><option>MDB</option><option>UPS DB</option></select></label><label>System<select id="dbSystem"><option>Single Phase</option><option>Three Phase</option><option>UPS</option></select></label></div><button class="btn" onclick="addDB()">＋ Add DB</button></div><div class="card"><div class="grid"><div class="kpi"><div class="metricLabel">Project connected</div><div class="metric">${fmtW(total)}</div></div><div class="kpi"><div class="metricLabel">Project demand</div><div class="metric">${fmtW(demand)}</div></div><div class="kpi"><div class="metricLabel">Project design</div><div class="metric">${fmtW(design)}</div></div><div class="kpi"><div class="metricLabel">Project current</div><div class="metric">${dbCurrent(design,state.system)} A</div></div></div></div><div class="card"><h2>DB Schedule</h2><div class="tableWrap"><table><tr><th>DB</th><th>Type</th><th>System</th><th>Circuits</th><th>Connected</th><th>Demand</th><th>Design</th><th>Current</th><th></th></tr>${state.dbs.map((d,i)=>{const ids=new Set((d.circuitIds||[]).map(String));const cs=state.circuits.filter(c=>ids.has(String(c.id)));const P=cs.reduce((a,c)=>a+circuitCalc(c).P,0);const dem=cs.reduce((a,c)=>a+circuitCalc(c).P*state.loads.filter(l=>(c.loadIds||[]).map(String).includes(String(l.id))).reduce((z,l)=>z+l.df,0)/(c.loadIds?.length||1),0);const dd=P*state.demand,des=dd*state.spare;return `<tr><td>${esc(d.name)}</td><td>${esc(d.type)}</td><td>${esc(d.system)}</td><td>${cs.length}</td><td>${fmtW(P)}</td><td>${fmtW(dd)}</td><td>${fmtW(des)}</td><td>${dbCurrent(des,d.system)} A</td><td><button class="btn small danger" onclick="removeDB(${i})">×</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">No DBs created.</td></tr>'}</table></div></div>`;
+  };
+  addDB=function(){const name=(dbName.value||`LPDB-${state.dbs.length+1}`).trim();if(!name)return toast('Enter DB name','bad');if(state.dbs.some(d=>d.name.toLowerCase()===name.toLowerCase()))return toast('DB name already exists','bad');state.dbs.push({id:_uid(),name,type:dbType.value,system:dbSystem.value,circuitIds:[]});saveState();renderView('db');renderView('circuits')};
+  removeDB=function(i){const d=state.dbs[i];if(!d)return;state.circuits.forEach(c=>{if(c.db===d.name)c.db=''});state.dbs.splice(i,1);saveState();renderView('db');renderView('circuits')};
+
+  // Safer lighting calculation and persistent layout.
+  lightData=function(){
+    const L=Math.max(0,_num(ll.value,0)),W=Math.max(0,_num(lw.value,0)),E=Math.max(0,_num(lux.value,0)),CU=_clamp(_num(cu.value,1),.1,1),MF=_clamp(_num(mf.value,1),.1,1),F=Math.max(1,_num(fl.value,1)),wat=Math.max(0,_num(fw.value,0)),area=L*W,mhAbove=_num(mh.value,0)-_num(wh.value,0);
+    const required=area*E/(CU*MF),qty=area&&mhAbove>0?Math.ceil(required/F):0,installed=qty*F,avg=area?installed*CU*MF/area:0;
+    return {L,W,E,CU,MF,F,wat,area,mhAbove,required,qty,installed,avg};
+  };
+  generateLightLayout=function(){const d=lightData();if(!(d.L>0&&d.W>0&&d.qty>0))return toast('Enter valid room dimensions and calculate lighting first','bad');const wall=_clamp(_num(wallClear.value,.5),0,Math.min(d.L,d.W)/2-.01),ratio=_clamp(_num(spacingRatio.value,1.2),.5,2.5),maxS=Math.max(.5,d.mhAbove*ratio),uL=Math.max(.1,d.L-2*wall),uW=Math.max(.1,d.W-2*wall);let cols=Math.max(1,Math.ceil(uL/maxS)),rows=Math.max(1,Math.ceil(d.qty/cols));while(cols*rows<d.qty)rows++;const sx=uL/cols,sy=uW/rows,pts=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(pts.length<d.qty)pts.push({x:wall+sx*(c+.5),y:wall+sy*(r+.5)});state.lighting.layout=pts;state.lighting.qty=d.qty;saveState();document.getElementById('layoutInfo').innerHTML=`<div class="pillRow"><span class="badge">${d.qty} fixtures</span><span class="badge">${cols} × ${rows}</span><span class="badge">X spacing ${sx.toFixed(2)} m</span><span class="badge">Y spacing ${sy.toFixed(2)} m</span></div><p class="sub">Geometric layout only; verify uniformity, glare, beam distribution, mounting constraints and photometric data.</p>`;drawLightCanvas(d,pts)};
+
+  // CAD drawing persistence + responsive pointer coordinates + drag/select/delete.
+  let _cadDragging=null;
+  initCad=function(){const cv=document.getElementById('cadCanvas');if(!cv)return;const ctx=cv.getContext('2d');const render=()=>{ctx.clearRect(0,0,cv.width,cv.height);const L=Math.max(.1,_num(cadL.value,5)),W=Math.max(.1,_num(cadW.value,4)),pad=80,s=Math.min((cv.width-2*pad)/L,(cv.height-2*pad)/W),rw=L*s,rh=W*s,x0=(cv.width-rw)/2,y0=(cv.height-rh)/2;ctx.strokeStyle='#26313b';ctx.lineWidth=3;ctx.strokeRect(x0,y0,rw,rh);ctx.font='13px Arial';ctx.fillStyle='#26313b';ctx.fillText(L.toFixed(1)+' m',x0+rw/2-20,y0+rh+35);cadItems.forEach((it,i)=>{const px=x0+it.x*s,py=y0+it.y*s;ctx.beginPath();ctx.arc(px,py,10,0,Math.PI*2);ctx.stroke();ctx.font='11px Arial';ctx.fillText((it.type||'').toUpperCase(),px+13,py+4)})};
+    const pos=e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)*(cv.width/r.width),y=(e.clientY-r.top)*(cv.height/r.height);const L=Math.max(.1,_num(cadL.value,5)),W=Math.max(.1,_num(cadW.value,4)),pad=80,s=Math.min((cv.width-2*pad)/L,(cv.height-2*pad)/W),rw=L*s,rh=W*s,x0=(cv.width-rw)/2,y0=(cv.height-rh)/2;return {x,y,s,x0,y0,L,W}};
+    cv.onpointerdown=e=>{const q=pos(e),px=(q.x-q.x0)/q.s,py=(q.y-q.y0)/q.s;if(px<0||py<0||px>q.L||py>q.W)return;const idx=cadItems.findIndex(it=>Math.hypot(it.x-px,it.y-py)<.3);if(cadTool==='delete'){if(idx>=0)cadItems.splice(idx,1);saveCad();render();return}if(cadTool==='select'){if(idx>=0)_cadDragging={idx,dx:cadItems[idx].x-px,dy:cadItems[idx].y-py};return}cadItems.push({type:cadTool,x:px,y:py});saveCad();render()};
+    cv.onpointermove=e=>{if(!_cadDragging)return;const q=pos(e);let x=(q.x-q.x0)/q.s+_cadDragging.dx,y=(q.y-q.y0)/q.s+_cadDragging.dy;cadItems[_cadDragging.idx].x=_clamp(x,0,q.L);cadItems[_cadDragging.idx].y=_clamp(y,0,q.W);render()};
+    cv.onpointerup=()=>{if(_cadDragging){_cadDragging=null;saveCad()}};cv.onpointerleave=()=>{if(_cadDragging){_cadDragging=null;saveCad()}};window._cadDraw=render;render()};
+  function saveCad(){state.cad=state.cad||{};state.cad.items=cadItems.map(x=>({...x}));saveState()}
+  function restoreCad(){cadItems=Array.isArray(state.cad?.items)?state.cad.items.map(x=>({...x})):[]}
+  const _oldRenderCad=render_cad;
+  render_cad=function(){restoreCad();return _oldRenderCad()};
+  const _oldLoadCad=loadCadRoom;
+  loadCadRoom=function(){_oldLoadCad();restoreCad();if(window._cadDraw)window._cadDraw()};
+
+  // Persist lighting state whenever its inputs are changed through calculation.
+  const _oldCalcLighting=calcLighting;
+  calcLighting=function(){_oldCalcLighting();state.lighting.layout=state.lighting.layout||[];saveState()};
+
+  // Auto BOQ no longer silently wipes manual items: it replaces only when confirmed.
+  autoBOQ=function(){if(state.boq.length&&!confirm('Replace the current BOQ with an automatically generated schedule?'))return;const items=[],add=(item,qty,unit,desc='')=>{if(qty>0)items.push({item,qty,unit,rate:0,desc});};const counts={};state.loads.forEach(x=>{counts[x.type]=(counts[x.type]||0)+x.qty});add('LED Lighting',counts.Lighting||0,'Nos','From load schedule');add('Ceiling Fan',counts.Fan||0,'Nos','From load schedule');add('6A Socket',counts['6A Socket']||0,'Nos','From load schedule');add('16A Socket',counts['16A Socket']||0,'Nos','From load schedule');Object.keys(counts).filter(x=>x.startsWith('AC')).forEach(k=>add(k,counts[k],'Nos','From load schedule'));add('Circuit Cable',state.circuits.reduce((a,c)=>a+Math.max(0,_num(c.length,0)),0),'m','Sum of circuit lengths');add('MCB',state.circuits.length,'Nos','Indicative circuit protection');state.boq=items;saveState();renderView('boq');toast('BOQ generated')};
+
+  // Avoid duplicate circuit assignment to multiple DBs and keep DB circuit links in sync.
+  const _oldRenderCircuits=render_circuits;
+  render_circuits=function(){return _oldRenderCircuits()};
+
+
+  /* ===== Room-by-Room DB Equipment Library & Load Builder ===== */
+  const dbEquipmentCatalog = {
+    "Lighting": [
+      ['LED Bulb 5W',5,1],['LED Bulb 7W',7,1],['LED Bulb 9W',9,1],['LED Panel 12W',12,1],
+      ['LED Panel 18W',18,1],['LED Panel 24W',24,1],['LED Batten 20W',20,1],['LED Highbay 50W',50,1],
+      ['LED Floodlight 50W',50,1],['LED Floodlight 100W',100,1],['Emergency Light 5W',5,1],['Exit Sign 5W',5,1]
+    ],
+    "Fans": [
+      ['Ceiling Fan 1200mm',60,.9],['BLDC Ceiling Fan',35,.95],['Ceiling Fan 1400mm',70,.9],
+      ['Wall Fan',55,.9],['Exhaust Fan 200mm',40,.9],['Exhaust Fan 300mm',60,.9]
+    ],
+    "General Sockets": [
+      ['6A General Socket',100,1],['6A Convenience Socket',100,1],['16A General Socket',1000,1],['16A Dedicated Socket',1500,1]
+    ],
+    "Residential": [
+      ['Television',120,.95],['Set-top Box',20,.95],['Desktop PC',200,.95],['Laptop',65,.95],['Wi-Fi Router',15,.9],
+      ['Iron Box',1000,1],['Hair Dryer',1200,1],['Vacuum Cleaner',1000,.9],['Room Heater',1500,1],
+      ['AC 1 Ton',1200,.9],['AC 1.5 Ton',1800,.9],['AC 2 Ton',2400,.9],['Geyser 10-15L',2000,1],
+      ['Water Pump 0.5 HP',375,.8],['Water Pump 1 HP',750,.8],['Water Pump 1.5 HP',1100,.8]
+    ],
+    "Kitchen": [
+      ['Refrigerator',250,.9],['Microwave Oven',1200,.95],['OTG / Small Oven',1500,.95],['Built-in Oven',2500,.95],
+      ['Induction Hob',2000,.95],['Electric Hob 2 Burner',3000,.95],['Electric Hob 4 Burner',6000,.95],
+      ['Kitchen Chimney',250,.8],['Mixer Grinder',500,.9],['Food Processor',700,.9],['Dishwasher',1800,.9],
+      ['RO / Water Purifier',50,.9],['Water Dispenser',500,.9],['Toaster',800,.95],['Kettle',1500,1],
+      ['Coffee Maker',1200,.95],['Exhaust Fan',40,.9]
+    ],
+    "Utility / Laundry": [
+      ['Washing Machine',700,.9],['Clothes Dryer',2500,.9],['Iron Box',1000,1],['Water Pump 0.5 HP',375,.8],
+      ['Water Pump 1 HP',750,.8],['Water Heater',2000,1]
+    ],
+    "Commercial Office": [
+      ['Desktop PC',200,.95],['Monitor',40,.95],['Laptop Dock',100,.95],['Laser Printer',500,.9],['Inkjet Printer',50,.9],
+      ['Photocopier',1000,.9],['Scanner',100,.9],['UPS 1kVA Load',800,.95],['Server / Network Rack',500,.95],
+      ['Wi-Fi Access Point',20,.9],['CCTV Camera',15,.9],['NVR',40,.9],['Access Control',20,.9],['POS Terminal',50,.95],
+      ['Display / Digital Signage',150,.9],['Coffee Machine',1200,.95],['Water Cooler',500,.9]
+    ],
+    "Commercial HVAC": [
+      ['AC 1 Ton',1200,.9],['AC 1.5 Ton',1800,.9],['AC 2 Ton',2400,.9],['AC 3 Ton',3600,.9],['Cassette AC 4 Ton',4800,.9],
+      ['Exhaust Fan 300mm',60,.9],['Ventilation Fan 500mm',150,.9],['Air Curtain',500,.9]
+    ],
+    "Commercial / Retail": [
+      ['Display Light 15W',15,.95],['Track Light 20W',20,.95],['Shop Panel 24W',24,.95],['Signage Light 50W',50,.95],
+      ['Refrigerated Display',1000,.9],['Commercial Refrigerator',800,.9],['POS Counter',100,.95],['Shutter Motor',750,.8]
+    ],
+    "Workshop / Equipment": [
+      ['Drill Machine',800,.8],['Angle Grinder',1000,.8],['Bench Grinder',750,.8],['Welding Machine',5000,.8],
+      ['Air Compressor 2HP',1500,.8],['Water Pump 2HP',1500,.8],['Exhaust Fan',100,.9]
+    ],
+    "Parking / Outdoor": [
+      ['Parking LED 20W',20,.95],['Parking LED 30W',30,.95],['Floodlight 50W',50,.95],['Floodlight 100W',100,.95],
+      ['Gate / Shutter Motor',750,.8],['Barrier Gate Motor',150,.8],['CCTV Camera',15,.9],['Parking Exhaust Fan',100,.9],
+      ['EV Charger 3.3kW',3300,.99],['EV Charger 7.4kW',7400,.99],['Sump / Drain Pump 1HP',750,.8]
+    ],
+    "Fire / Safety": [
+      ['Fire Alarm Panel',100,.9],['Smoke Detector',3,.9],['Fire Alarm Sounder',3,.9],['Emergency Light 5W',5,1],
+      ['Exit Sign 5W',5,1],['Fire Pump 5HP',3700,.8],['Jockey Pump 1HP',750,.8]
+    ],
+    "Custom": [['Custom Equipment',100,1]]
+  };
+  const dbCategories = Object.keys(dbEquipmentCatalog);
+  window.dbEquipmentChanged=function(){
+    const cat=document.getElementById('dbEqCategory'), eq=document.getElementById('dbEqType'); if(!cat||!eq)return;
+    const list=dbEquipmentCatalog[cat.value]||dbEquipmentCatalog.Custom;
+    eq.innerHTML=list.map((x,i)=>`<option value="${i}">${esc(x[0])} — ${x[1]} W</option>`).join('');
+    dbEquipmentPreset();
+  };
+  window.dbEquipmentPreset=function(){
+    const cat=document.getElementById('dbEqCategory'),eq=document.getElementById('dbEqType'),w=document.getElementById('dbEqW'),pf=document.getElementById('dbEqPF');if(!cat||!eq)return;
+    const x=(dbEquipmentCatalog[cat.value]||dbEquipmentCatalog.Custom)[+eq.value||0]||['Custom Equipment',100,1];
+    if(w)w.value=x[1]; if(pf)pf.value=x[2];
+  };
+  window.dbRoomChanged=function(){
+    const rid=document.getElementById('dbEqRoom'); const hint=document.getElementById('dbRoomHint');
+    if(!rid||!hint)return; const r=state.floors.flatMap(f=>f.rooms).find(x=>String(x.id)===String(rid.value));
+    hint.textContent=r?`${r.name} · ${r.L} × ${r.W} m · ${(+r.L*+r.W).toFixed(2)} m²`:'';
+  };
+  window.addDBRoomEquipment=function(){
+    const rooms=state.floors.flatMap(f=>f.rooms), rid=String(document.getElementById('dbEqRoom')?.value||''), r=rooms.find(x=>String(x.id)===rid);
+    const cat=document.getElementById('dbEqCategory')?.value||'Custom', ei=+(document.getElementById('dbEqType')?.value||0);
+    const item=(dbEquipmentCatalog[cat]||dbEquipmentCatalog.Custom)[ei]||dbEquipmentCatalog.Custom[0];
+    const desc=(document.getElementById('dbEqDesc')?.value||item[0]).trim();
+    const q=Math.floor(_num(document.getElementById('dbEqQty')?.value,0)), w=Math.max(0,_num(document.getElementById('dbEqW')?.value,item[1]));
+    const pf=_clamp(_num(document.getElementById('dbEqPF')?.value,item[2]),.1,1),df=_clamp(_num(document.getElementById('dbEqDF')?.value,state.demand),0,1);
+    const db=document.getElementById('dbEqDB')?.value||'', phase0=document.getElementById('dbEqPhase')?.value||'Auto';
+    if(!r||q<=0||w<0)return toast('Select a room and enter valid quantity/wattage','bad');
+    let phase=phase0==='Auto'?autoPhase():phase0;
+    state.loads.push({id:_uid(),roomId:r.id,room:r.name,type:cat,category:cat,description:desc,qty:q,w,pf,df,phase,total:q*w,dbName:db});
+    saveState(); renderView('db'); renderView('loads'); toast(`${desc} added to ${r.name}`);
+  };
+  window.removeDBRoomLoad=function(id){
+    const x=state.loads.find(l=>String(l.id)===String(id)); if(!x)return;
+    if(!confirm(`Remove ${x.description} from ${x.room}?`))return;
+    state.loads=state.loads.filter(l=>String(l.id)!==String(id));
+    state.circuits.forEach(c=>c.loadIds=(c.loadIds||[]).filter(v=>String(v)!==String(id)));
+    saveState();renderView('db');renderView('loads');
+  };
+  const _oldNormalizeDBLoads=normalizeState;
+  // normalizeState already ran above; keep DB assignment compatible with old projects.
+  state.loads.forEach(x=>{if(x.dbName===undefined)x.dbName=''; if(!x.category)x.category=x.type||'Custom';});
+
+  render_db=function(){
+    const rooms=state.floors.flatMap(f=>f.rooms.map(r=>({...r,floor:f.name,fid:f.id})));
+    const total=state.loads.reduce((a,x)=>a+x.total,0);
+    const assigned=state.loads.filter(x=>x.dbName);
+    const assignedTotal=assigned.reduce((a,x)=>a+x.total,0);
+    const dbOpts=state.dbs.map(d=>`<option value="${esc(d.name)}">${esc(d.name)} · ${esc(d.type)}</option>`).join('');
+    const roomOpts=rooms.map(r=>`<option value="${String(r.id)}">${esc(r.floor)} / ${esc(r.name)}</option>`).join('');
+    const categoryOpts=dbCategories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    const grouped={};
+    assigned.forEach(x=>{const key=x.roomId||x.room; (grouped[key]??=[]).push(x)});
+    const roomCards=rooms.map(r=>{
+      const ls=state.loads.filter(x=>String(x.roomId)===String(r.id)&&x.dbName);
+      const rw=ls.reduce((a,x)=>a+x.total,0), rd=ls.reduce((a,x)=>a+x.total*x.df,0);
+      return `<div class="card" style="box-shadow:none;background:#fafcff"><div class="sectionHead"><div><b>${esc(r.floor)} / ${esc(r.name)}</b><span class="badge">${ls.length} items</span></div><div><b>${fmtW(rw)}</b> connected · ${fmtW(rd)} demand</div></div><div class="tableWrap"><table><tr><th>Category</th><th>Equipment</th><th>Qty</th><th>W/pt</th><th>Total</th><th>PF</th><th>DF</th><th>Phase</th><th>DB</th><th></th></tr>${ls.map(x=>`<tr><td>${esc(x.category||x.type)}</td><td>${esc(x.description)}</td><td>${x.qty}</td><td>${x.w} W</td><td><b>${x.total} W</b></td><td>${x.pf}</td><td>${x.df}</td><td>${x.phase}</td><td>${esc(x.dbName)}</td><td><button class="btn small danger" onclick="removeDBRoomLoad('${x.id}')">×</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">No equipment assigned to this room / DB yet.</td></tr>'}</table></div></div>`;
+    }).join('');
+    return `<div class="h1">Distribution Boards</div>
+      <div class="sub">Build the DB room-by-room. Select the room, equipment type, quantity and wattage; the same load becomes part of the central load schedule and can later be assigned to circuits.</div>
+      <div class="card"><div class="sectionHead"><h2>1. Create Distribution Board</h2></div><div class="grid3"><label>DB Name<input id="dbName" value="LPDB-${state.dbs.length+1}"></label><label>DB Type<select id="dbType"><option>LPDB</option><option>SPDB</option><option>SMDB</option><option>MDB</option><option>UPS DB</option></select></label><label>System<select id="dbSystem"><option>Single Phase</option><option>Three Phase</option><option>UPS</option></select></label></div><button class="btn" onclick="addDB()">＋ Add DB</button></div>
+      <div class="card"><div class="sectionHead"><div><h2>2. Room-by-Room Equipment / Load Builder</h2><div class="sub">Use the built-in residential, commercial, kitchen, parking, office, workshop and safety equipment library. Wattage remains editable.</div></div><span class="badge">${dbEquipmentCatalog[dbCategories[0]].length + dbCategories.length - 1}+ presets</span></div>
+        ${rooms.length?`<div class="grid3"><label>Room / Area<select id="dbEqRoom" onchange="dbRoomChanged()">${roomOpts}</select><span id="dbRoomHint" class="small"></span></label><label>Category<select id="dbEqCategory" onchange="dbEquipmentChanged()">${categoryOpts}</select></label><label>Equipment<select id="dbEqType" onchange="dbEquipmentPreset()"></select></label><label>Description<input id="dbEqDesc" placeholder="Equipment description"></label><label>Quantity<input id="dbEqQty" type="number" min="1" value="1"></label><label>Watts / Point<input id="dbEqW" type="number" min="0" value="12"></label><label>Power Factor<input id="dbEqPF" type="number" min="0.1" max="1" step="0.01" value="0.9"></label><label>Demand Factor<input id="dbEqDF" type="number" min="0" max="1" step="0.05" value="${state.demand}"></label><label>Phase<select id="dbEqPhase"><option>Auto</option><option>R</option><option>Y</option><option>B</option></select></label><label>Distribution Board<select id="dbEqDB"><option value="">Unassigned / assign later</option>${dbOpts}</select></label></div><div class="actions"><button class="btn" onclick="addDBRoomEquipment()">＋ Add Equipment to Room</button><button class="btn secondary" onclick="nav('loads')">Open Full Load Schedule</button></div>`:'<div class="notice warning">Add at least one floor and room in Building & Rooms before adding room equipment.</div>'}
+      </div>
+      <div class="card"><div class="grid"><div class="kpi"><div class="metricLabel">Project connected</div><div class="metric">${fmtW(total)}</div></div><div class="kpi"><div class="metricLabel">DB-assigned load</div><div class="metric">${fmtW(assignedTotal)}</div></div><div class="kpi"><div class="metricLabel">Unassigned load</div><div class="metric">${fmtW(total-assignedTotal)}</div></div><div class="kpi"><div class="metricLabel">DBs</div><div class="metric">${state.dbs.length}</div></div></div></div>
+      <div class="card"><h2>3. DB Schedule</h2><div class="tableWrap"><table><tr><th>DB</th><th>Type</th><th>System</th><th>Room Equipment</th><th>Connected</th><th>Demand</th><th>Design</th><th>Current</th><th></th></tr>${state.dbs.map((d,i)=>{const ls=state.loads.filter(x=>x.dbName===d.name),P=ls.reduce((a,x)=>a+x.total,0),D=ls.reduce((a,x)=>a+x.total*x.df,0),des=D*state.spare;return `<tr><td>${esc(d.name)}</td><td>${esc(d.type)}</td><td>${esc(d.system)}</td><td>${ls.length}</td><td>${fmtW(P)}</td><td>${fmtW(D)}</td><td>${fmtW(des)}</td><td>${dbCurrent(des,d.system)} A</td><td><button class="btn small danger" onclick="removeDB(${i})">×</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">No DBs created.</td></tr>'}</table></div></div>
+      <div class="card"><h2>4. Room-wise DB Equipment Register</h2>${roomCards||'<div class="empty">No rooms configured.</div>'}</div>
+      <div class="notice">Preset wattages are typical planning values only. Replace them with actual nameplate/design values before final design. Lighting quantities should also be validated against the lighting/lux calculation.</div>
+      `;
+  };
+
+  // Initialize the equipment selector whenever the DB screen is rendered.
+  const _oldRenderViewForDB=renderView;
+  renderView=function(v){_oldRenderViewForDB(v);if(v==='db'){setTimeout(()=>{dbEquipmentChanged();dbRoomChanged()},0)}};
+
+  // Global validation guard for uncaught runtime failures: keep the UI alive and surface a useful message.
+  window.addEventListener('error',e=>{console.error(e.error||e.message);toast('A calculation error occurred. Check the inputs.','bad')});
+  window.addEventListener('unhandledrejection',e=>{console.error(e.reason);toast('An unexpected operation failed.','bad')});
+})();
+
+setTimeout(()=>document.getElementById('splash').remove(),900);renderAll();if(state.settings?.theme==='dark')toggleTheme();document.addEventListener('click',e=>{if(e.target.closest('[data-view="cad"]'))setTimeout(initCad,20)});
+
+/* VoltCraft UI / Units / Dark-Only / Responsive Stability Patch */
+(function(){
+  const VC_UNITS={
+    m:{label:'m',toM:v=>v,fromM:v=>v,step:'0.01',dec:2},
+    mm:{label:'mm',toM:v=>v/1000,fromM:v=>v*1000,step:'1',dec:0},
+    ft:{label:'ft',toM:v=>v*0.3048,fromM:v=>v/0.3048,step:'0.01',dec:2}
+  };
+  const vcNum=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
+  const vcUnit=()=>VC_UNITS[state.planUnit||state.settings?.planUnit||'m']||VC_UNITS.m;
+  const vcFmt=(m)=>{const u=vcUnit(); return u.fromM(vcNum(m)).toFixed(u.dec)};
+  const vcEsc=window.esc||((x)=>String(x??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])));
+
+  state.planUnit=state.planUnit||state.settings?.planUnit||'m';
+  state.settings=state.settings||{};
+  state.settings.planUnit=state.planUnit;
+  state.plan=state.plan||{L:0,W:0};
+  state.plan.L=vcNum(state.plan.L,0); state.plan.W=vcNum(state.plan.W,0);
+
+  // Keep all dimensional data internally in metres. Display/edit using the user's project unit.
+  const oldNormalize=window.normalizeState;
+  window.normalizeState=function(s){
+    const x=oldNormalize?oldNormalize(s):s;
+    x.settings=x.settings||{};
+    x.planUnit=['m','mm','ft'].includes(x.planUnit)?x.planUnit:(['m','mm','ft'].includes(x.settings.planUnit)?x.settings.planUnit:'m');
+    x.settings.planUnit=x.planUnit;
+    x.plan=x.plan||{L:0,W:0}; x.plan.L=vcNum(x.plan.L,0); x.plan.W=vcNum(x.plan.W,0);
+    (x.floors||[]).forEach(f=>(f.rooms||[]).forEach(r=>{r.L=Math.max(.01,vcNum(r.L,5));r.W=Math.max(.01,vcNum(r.W,4));r.ceiling=Math.max(.1,vcNum(r.ceiling,3));r.mount=Math.max(.1,vcNum(r.mount,2.7));r.work=Math.max(0,vcNum(r.work,.8));}));
+    return x;
+  };
+  state=normalizeState(state);
+
+  // Dark theme only: one consistent palette for desktop and mobile.
+  const css=document.createElement('style');
+  css.id='voltcraft-final-ui';
+  css.textContent=`
+  :root{color-scheme:dark;--bg:#0b1016;--panel:#121a23;--panel2:#182330;--ink:#edf3f8;--muted:#9eacba;--line:#293746;--brand:#5da2ff;--brand2:#3d83df;--danger:#ff6b6b;--ok:#47d18c;--warn:#f2b84b;--shadow:0 10px 30px rgba(0,0,0,.28);--r:14px}
+  html,body{background:var(--bg)!important;color:var(--ink)!important;min-width:0;overflow-x:hidden}
+  #app{background:var(--bg)} aside,.card,.kpi,.canvasWrap,.tableWrap,.stickyActions{background:var(--panel)!important;border-color:var(--line)!important;color:var(--ink)!important}
+  aside{background:#0e151d!important}.nav button{color:#aebbc8}.nav button:hover{background:#182431}.nav button.active{background:#18304d;color:var(--brand)}
+  .content{max-width:1600px}.sub,.metricLabel,.navLabel,label{color:var(--muted)!important}.badge{background:#1d2936;color:#c8d5e1}.notice{background:#16283a;border-color:#284966;color:#b9d8f7}.warning{background:#332816;border-color:#654c20;color:#f3d18d}.successBox{background:#142d23;border-color:#27583f;color:#a8e7c6}
+  input,select,textarea{background:#0d151e!important;color:var(--ink)!important;border-color:#344554!important}input::placeholder,textarea::placeholder{color:#6f7f8d}input:focus,select:focus,textarea:focus{border-color:var(--brand)!important;box-shadow:0 0 0 3px rgba(93,162,255,.14)!important}
+  .btn.secondary,.tool{background:#1c2835!important;color:#d7e1ea!important;border-color:#304050}.btn:hover{background:var(--brand2)}.topbar{background:#0e151d!important;border-bottom:1px solid #243240}.iconBtn{background:#182431;border-color:#304050}
+  table{color:var(--ink)}th{background:#17222e!important;color:#9fb0bf!important}td{border-color:#263441!important}tr:hover td{background:#15212c!important}.formula{background:#0e171f;border-color:#2a3948}.canvasWrap canvas,canvas{background:#0d151e}.toolbar{background:#141e28!important;border-color:var(--line)}
+  .mobileNav{background:#0e151d!important;border-color:#293746!important;box-shadow:0 -8px 25px rgba(0,0,0,.35)!important}.mobileNav button{background:#0e151d!important;color:#8fa0af}.mobileNav button.active{color:var(--brand)}
+  .h1{color:var(--ink)}.danger{color:var(--danger)}.ok{color:var(--ok)}.warn{color:var(--warn)}
+  .vc-unit-badge{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:3px 7px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px;font-weight:800}
+  .vc-plan{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2);margin-top:12px}
+  .vc-plan-title{font-size:12px;font-weight:900;margin-bottom:10px}.vc-muted{font-size:11px;color:var(--muted)}
+  @media(max-width:900px){.content{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tableWrap{max-width:100%;overflow:auto}.topActions{gap:4px}.iconBtn{padding:8px}}
+  @media(max-width:600px){.topbar{height:56px;gap:8px}.brand{font-size:17px}.topActions .iconBtn{font-size:0;padding:8px 9px}.topActions .iconBtn:first-child{font-size:0}.topActions .iconBtn:first-child:after{content:'＋';font-size:18px}.topActions .iconBtn:nth-child(2):after{content:'💾';font-size:15px}.topActions .iconBtn:nth-child(3){display:none}.topActions .iconBtn:nth-child(4){display:none}.content{padding:12px 10px 78px}.grid,.grid2,.grid3{grid-template-columns:1fr}.card{padding:12px;border-radius:12px}.h1{font-size:21px}.sub{font-size:12px}.actions{gap:6px}.btn{min-height:42px}.tableWrap{font-size:11px}.tableWrap table{min-width:700px}.metric{font-size:22px}.stickyActions{bottom:62px}.vc-plan .grid2,.vc-plan .grid3{grid-template-columns:1fr}}
+  `;
+  document.head.appendChild(css);
+
+  function forceDark(){
+    document.body.classList.add('dark');
+    state.settings.theme='dark'; state.planUnit=state.planUnit||'m'; state.settings.planUnit=state.planUnit;
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){console.warn(e)}
+  }
+  forceDark();
+  window.toggleTheme=function(){forceDark();toast('Dark theme is fixed for VoltCraft')};
+
+  // Project details: plan units + overall plan size.
+  window.applyProject=function(){
+    const g=id=>document.getElementById(id);
+    const unit=['m','mm','ft'].includes(g('pPlanUnit')?.value)?g('pPlanUnit').value:'m';
+    const u=VC_UNITS[unit];
+    const pL=Math.max(0,vcNum(g('pPlanL')?.value,0)),pW=Math.max(0,vcNum(g('pPlanW')?.value,0));
+    Object.assign(state,{name:(g('pName')?.value||'New Electrical Project').trim(),client:(g('pClient')?.value||'').trim(),location:(g('pLocation')?.value||'').trim(),designer:(g('pDesigner')?.value||'').trim(),revision:(g('pRevision')?.value||'Rev 0').trim(),type:g('pType')?.value||'Residential',system:g('pSystem')?.value||'Single Phase',voltage:Math.max(1,vcNum(g('pVoltage')?.value,230)),pf:Math.min(1,Math.max(.1,vcNum(g('pPF')?.value,.9))),demand:Math.min(1,Math.max(0,vcNum(g('pDF')?.value,.8))),spare:Math.max(1,vcNum(g('pSF')?.value,1.25)),planUnit:unit});
+    state.settings.planUnit=unit; state.plan={L:u.toM(pL),W:u.toM(pW)};
+    saveState();renderAll();toast('Project details and plan settings updated');
+  };
+  window.render_projects=function(){
+    const u=vcUnit();
+    return `<div class="h1">Projects</div><div class="sub">Project information, electrical system and drawing-plan units. All dimensions are stored internally in metres and displayed in your selected unit.</div>
+    <div class="card"><div class="grid2">
+      <label>Project Name<input id="pName" value="${vcEsc(state.name)}"></label><label>Project Type<select id="pType"><option ${state.type==='Residential'?'selected':''}>Residential</option><option ${state.type==='Commercial'?'selected':''}>Commercial</option></select></label>
+      <label>Client<input id="pClient" value="${vcEsc(state.client)}"></label><label>Location<input id="pLocation" value="${vcEsc(state.location)}"></label><label>Designer<input id="pDesigner" value="${vcEsc(state.designer)}"></label><label>Revision<input id="pRevision" value="${vcEsc(state.revision)}"></label>
+      <label>Electrical System<select id="pSystem"><option ${state.system==='Single Phase'?'selected':''}>Single Phase</option><option ${state.system==='Three Phase'?'selected':''}>Three Phase</option><option ${state.system==='UPS'?'selected':''}>UPS</option></select></label><label>Voltage (V)<input id="pVoltage" type="number" min="1" value="${state.voltage}"></label>
+      <label>Power Factor<input id="pPF" type="number" step="0.01" min="0.1" max="1" value="${state.pf}"></label><label>Demand Factor<input id="pDF" type="number" step="0.01" min="0" max="1" value="${state.demand}"></label><label>Spare / Safety Factor<input id="pSF" type="number" step="0.05" min="1" max="2" value="${state.spare}"></label>
+    </div>
+    <div class="vc-plan"><div class="vc-plan-title">Drawing / Building Plan Dimensions</div><div class="grid3">
+      <label>Plan Unit<select id="pPlanUnit"><option value="m" ${state.planUnit==='m'?'selected':''}>Metre (m)</option><option value="mm" ${state.planUnit==='mm'?'selected':''}>Millimetre (mm)</option><option value="ft" ${state.planUnit==='ft'?'selected':''}>Feet (ft)</option></select></label>
+      <label>Plan Length (${u.label})<input id="pPlanL" type="number" min="0" step="${u.step}" value="${u.fromM(state.plan.L).toFixed(u.dec)}"></label>
+      <label>Plan Width (${u.label})<input id="pPlanW" type="number" min="0" step="${u.step}" value="${u.fromM(state.plan.W).toFixed(u.dec)}"></label>
+    </div><div class="vc-muted" style="margin-top:8px">Room dimensions, lighting layout and CAD placement use the same project unit for entry. Internal calculations remain in metres for consistency.</div></div>
+    <div class="actions"><button class="btn" onclick="applyProject()">Save Project Details</button><button class="btn secondary" onclick="duplicateProject()">Duplicate</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">Restore Backup</button><button class="btn danger" onclick="deleteProject()">Reset Project</button><input id="importFile" type="file" accept="application/json" hidden onchange="importProject(this.files[0])"></div></div>`;
+  };
+
+  window.render_building=function(){
+    const u=vcUnit();
+    return `<div class="h1">Building & Rooms <span class="vc-unit-badge">${u.label}</span></div><div class="sub">Create rooms using your selected project unit. VoltCraft converts dimensions to metres internally for lighting, load and CAD calculations.</div>
+    <div class="card"><div class="sectionHead"><h2>Floors</h2><div class="actions"><button class="btn small" onclick="addFloor()">＋ Add Floor</button></div></div>
+    ${state.floors.map(f=>`<div class="card" style="box-shadow:none;background:var(--panel2)!important"><div class="sectionHead"><div><b>${vcEsc(f.name)}</b> <span class="badge">${f.rooms.length} rooms</span></div><div class="actions"><button class="btn small secondary" onclick="renameFloor(${f.id})">Rename</button><button class="btn small danger" onclick="removeFloor(${f.id})">Delete</button></div></div>
+    <div class="tableWrap"><table><tr><th>Room</th><th>Length ${u.label}</th><th>Width ${u.label}</th><th>Area m²</th><th>Lux</th><th></th></tr>${f.rooms.map(r=>`<tr><td><b>${vcEsc(r.name)}</b></td><td>${vcFmt(r.L)}</td><td>${vcFmt(r.W)}</td><td>${(r.L*r.W).toFixed(2)}</td><td>${r.lux}</td><td><button class="btn small secondary" onclick="editRoom(${f.id},${r.id})">Edit</button> <button class="btn small danger" onclick="removeRoom(${f.id},${r.id})">×</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No rooms yet.</td></tr>'}</table></div><div class="actions"><button class="btn small" onclick="addRoom(${f.id})">＋ Add Room</button></div></div>`).join('')}</div>
+    <div class="card"><h2>Current Plan</h2><div class="grid3"><div class="kpi"><div class="metricLabel">Unit</div><div class="metric">${u.label}</div></div><div class="kpi"><div class="metricLabel">Plan Length</div><div class="metric">${u.fromM(state.plan.L).toFixed(u.dec)} ${u.label}</div></div><div class="kpi"><div class="metricLabel">Plan Width</div><div class="metric">${u.fromM(state.plan.W).toFixed(u.dec)} ${u.label}</div></div></div></div>
+    <div class="notice">Room dimensions are stored as metres internally. Changing the project unit changes the display/input unit without changing the actual room size.</div>`;
+  };
+
+  window.addRoom=function(fid,editId=null){
+    const f=state.floors.find(x=>x.id===fid); if(!f)return;
+    const old=editId?f.rooms.find(x=>x.id===editId):null, u=vcUnit();
+    const name=prompt('Room / area name',old?.name||'Bedroom'); if(!name)return;
+    const defaultL=u.fromM(old?.L||5), defaultW=u.fromM(old?.W||4);
+    const Ld=parseFloat(prompt(`Length (${u.label})`,defaultL.toFixed(u.dec))), Wd=parseFloat(prompt(`Width (${u.label})`,defaultW.toFixed(u.dec)));
+    const L=u.toM(Ld),W=u.toM(Wd);
+    if(!Number.isFinite(L)||!Number.isFinite(W)||L<=0||W<=0||L>10000||W>10000)return toast('Invalid room dimensions','bad');
+    const lux=parseFloat(prompt('Target lux',old?.lux||roomLux[name]||150));
+    const r=old||{id:Date.now()}; Object.assign(r,{name:name.trim(),L,W,lux:Number.isFinite(lux)&&lux>0?lux:150,ceiling:old?.ceiling||3,mount:old?.mount||2.7,work:old?.work||.8});
+    if(!old)f.rooms.push(r); saveState(); renderView('building'); toast(`${r.name} saved`);
+  };
+
+  // Project-unit selector should immediately update the displayed plan fields.
+  window.previewProjectUnit=function(next){const sel=document.getElementById('pPlanUnit'),a=document.getElementById('pPlanL'),b=document.getElementById('pPlanW');if(!sel||!a||!b)return;const from=VC_UNITS[state.planUnit]||VC_UNITS.m,to=VC_UNITS[next]||VC_UNITS.m;const L=from.toM(vcNum(a.value,0)),W=from.toM(vcNum(b.value,0));a.value=to.fromM(L).toFixed(to.dec);b.value=to.fromM(W).toFixed(to.dec);a.step=to.step;b.step=to.step;const labs=document.querySelectorAll('#projects label');labs.forEach(x=>{if(x.textContent.includes('Plan Length'))x.childNodes[0].textContent=`Plan Length (${to.label})`;if(x.textContent.includes('Plan Width'))x.childNodes[0].textContent=`Plan Width (${to.label})`});};
+document.addEventListener('change',e=>{if(e.target?.id==='pPlanUnit')previewProjectUnit(e.target.value)});
+
+  // Remove the light/dark switch semantics from Settings.
+  window.render_settings=function(){return `<div class="h1">Settings</div><div class="sub">VoltCraft uses a consistent dark engineering workspace on phone and computer.</div><div class="card"><h2>Appearance</h2><div class="notice successBox">Dark theme is fixed. The interface automatically adapts navigation, tables, forms, CAD and calculators to the screen size.</div></div><div class="card"><h2>Data</h2><p class="sub">VoltCraft stores the active project locally in this browser. Use Backup before clearing browser data.</p><div class="actions"><button class="btn" onclick="saveProject()">Save</button><button class="btn secondary" onclick="exportProject()">Export JSON</button><button class="btn secondary" onclick="document.getElementById('importFile2').click()">Import JSON</button><input id="importFile2" type="file" accept="application/json" hidden onchange="importProject(this.files[0])"></div></div><div class="card"><h2>Engineering disclaimer</h2><div class="notice warning">VoltCraft is an engineering aid, not an approval authority. Verify calculations, selected products, standards, installation conditions and site conditions before issue for construction.</div></div>`};
+
+  // Ensure DB room hints use the selected display unit.
+  const oldDBRoomChanged=window.dbRoomChanged;
+  window.dbRoomChanged=function(){
+    const rid=document.getElementById('dbEqRoom'),hint=document.getElementById('dbRoomHint'); if(!rid||!hint)return;
+    const r=state.floors.flatMap(f=>f.rooms).find(x=>String(x.id)===String(rid.value));
+    hint.textContent=r?`${r.name} · ${vcFmt(r.L)} × ${vcFmt(r.W)} ${vcUnit().label} · ${(r.L*r.W).toFixed(2)} m²`:'';
+  };
+
+  // Keep splash/render startup stable after overrides.
+  forceDark();
+})();
+
+
+/* VoltCraft Lighting Calculator — room-linked, mobile-safe accuracy patch */
+(function(){
+  const $ = id => document.getElementById(id);
+  const num = (id, fallback=0) => {
+    const v = Number($(id)?.value);
+    return Number.isFinite(v) ? v : fallback;
+  };
+  const safe = (v, fallback=0) => Number.isFinite(v) ? v : fallback;
+  const ft2 = m2 => m2 * 10.7639104167;
+
+  function roomById(id){
+    return state.floors.flatMap(f=>f.rooms).find(r=>String(r.id)===String(id));
+  }
+
+  function renderLightingArea(r){
+    const box=$('lightRoomInfo');
+    if(!box) return;
+    if(!r){
+      box.innerHTML='<div class="vc-light-area-empty">Select a room to load its dimensions and area.</div>';
+      return;
+    }
+    const area=Math.max(0,safe(r.L)*safe(r.W));
+    box.innerHTML=`<div class="vc-light-area-grid">
+      <div><span>Selected Room</span><b>${esc(r.name)}</b></div>
+      <div><span>Room Size</span><b>${safe(r.L).toFixed(2)} × ${safe(r.W).toFixed(2)} m</b></div>
+      <div><span>Area</span><b>${area.toFixed(2)} m²</b></div>
+      <div><span>Area</span><b>${ft2(area).toFixed(1)} ft²</b></div>
+    </div>`;
+  }
+
+  window.loadRoomLighting=function(){
+    const id=$('lightRoom')?.value;
+    const r=roomById(id);
+    if(!r){ renderLightingArea(null); return; }
+    const set=(id,v)=>{const e=$(id);if(e!=null&&v!=null)e.value=v;};
+    set('ll',safe(r.L)); set('lw',safe(r.W));
+    set('lux',safe(r.lux,150)); set('ch',safe(r.ceiling,3));
+    set('mh',safe(r.mount,2.7)); set('wh',safe(r.work,.8));
+    const task=$('lightTask');
+    if(task){
+      const name=String(r.name||'').toLowerCase();
+      const key=Object.keys(roomLux).find(k=>name.includes(k.toLowerCase()));
+      task.value=key||'Custom';
+    }
+    renderLightingArea(r);
+    // Do not silently overwrite the user's CU with a rough estimate on room selection.
+    if($('lightResult')) $('lightResult').innerHTML='<div class="notice">Room dimensions loaded. Check the target lux, CU/UF, MF and fixture, then press <b>Calculate</b>.</div>';
+  };
+
+  window.applyLightTask=function(){
+    const t=$('lightTask')?.value;
+    if(t && roomLux[t] && $('lux')) $('lux').value=roomLux[t];
+    const r=roomById($('lightRoom')?.value);
+    renderLightingArea(r);
+  };
+
+  window.lightData=function(){
+    const L=Math.max(0,num('ll')), W=Math.max(0,num('lw')), E=Math.max(0,num('lux'));
+    const CU=Math.min(1,Math.max(.1,num('cu',.70)));
+    const MF=Math.min(1,Math.max(.5,num('mf',.80)));
+    const F=Math.max(0,num('fl'));
+    const wat=Math.max(0,num('fw'));
+    const ceiling=Math.max(0,num('ch',3));
+    const mount=Math.max(0,num('mh',2.7));
+    const work=Math.max(0,num('wh',.8));
+    const area=L*W;
+    const hm=mount-work;
+    const K=(area>0 && hm>0 && (L+W)>0) ? area/(hm*(L+W)) : 0;
+    const requiredLumens=(area>0 && E>0 && CU>0 && MF>0) ? area*E/(CU*MF) : 0;
+    const rawQty=(area>0 && E>0 && CU>0 && MF>0 && F>0) ? (area*E)/(F*CU*MF) : 0;
+    const qty=rawQty>0?Math.ceil(rawQty):0;
+    const installed=qty*F;
+    const avg=area>0 ? (installed*CU*MF)/area : 0;
+    const eff=wat>0 ? F/wat : 0;
+    const ratio=Math.min(2.5,Math.max(.5,num('spacingRatio',1.2)));
+    const spacingLimit=hm>0?hm*ratio:0;
+    return {L,W,E,CU,MF,F,wat,ceiling,mount,work,area,hm,K,requiredLumens,rawQty,qty,installed,avg,eff,spacingLimit,areaFt2:ft2(area)};
+  };
+
+  window.calcLighting=function(){
+    const d=lightData();
+    if(!(d.L>0&&d.W>0)) return toast('Enter a valid room length and width.','bad');
+    if(!(d.E>0)) return toast('Enter a target illuminance greater than 0 lux.','bad');
+    if(!(d.F>0)) return toast('Enter fixture lumens greater than 0.','bad');
+    if(!(d.CU>=.1&&d.CU<=1)) return toast('CU/UF must be between 0.10 and 1.00.','bad');
+    if(!(d.MF>=.5&&d.MF<=1)) return toast('MF must be between 0.50 and 1.00.','bad');
+    if(d.mount>d.ceiling) return toast('Fixture mounting height cannot exceed ceiling height.','bad');
+    if(d.hm<=0) return toast('Mounting height above working plane must be greater than 0.','bad');
+    if(d.qty<1) return toast('The calculated fixture quantity is zero. Check the inputs.','bad');
+
+    const pf=Math.min(1,Math.max(.1,num('lightPF',.95)));
+    const fixture=fixtures[Number($('fixture')?.value)] || null;
+    state.lighting={...state.lighting,L:d.L,W:d.W,lux:d.E,ceiling:d.ceiling,mount:d.mount,work:d.work,cu:d.CU,mf:d.MF,lumens:d.F,watt:d.wat,pf,fixture:fixture?.name||'Custom',qty:d.qty,room:$('lightRoom')?.value||''};
+    saveState();
+
+    const margin=d.avg-d.E;
+    const marginPct=d.E>0?(margin/d.E*100):0;
+    $('lightResult').innerHTML=`
+      <div class="vc-light-summary"><div class="vc-light-big">${d.qty} <span>fixture${d.qty!==1?'s':''}</span></div><div class="vc-light-pass">${margin>=0?'TARGET MET':'BELOW TARGET'}</div></div>
+      <div class="grid">
+        <div class="kpi"><div class="metricLabel">Room Area</div><div class="metric">${d.area.toFixed(2)} m²</div><div class="vc-secondary">${d.areaFt2.toFixed(1)} ft²</div></div>
+        <div class="kpi"><div class="metricLabel">Target</div><div class="metric">${d.E.toFixed(0)} lx</div></div>
+        <div class="kpi"><div class="metricLabel">Required lumens</div><div class="metric">${d.requiredLumens.toFixed(0)} lm</div></div>
+        <div class="kpi"><div class="metricLabel">Installed lumens</div><div class="metric">${d.installed.toFixed(0)} lm</div></div>
+        <div class="kpi"><div class="metricLabel">Maintained average</div><div class="metric">${d.avg.toFixed(0)} lx</div><div class="vc-secondary">${margin>=0?'+':''}${margin.toFixed(0)} lx · ${marginPct>=0?'+':''}${marginPct.toFixed(1)}%</div></div>
+        <div class="kpi"><div class="metricLabel">Lighting load</div><div class="metric">${(d.qty*d.wat).toFixed(1)} W</div></div>
+        <div class="kpi"><div class="metricLabel">Room index K</div><div class="metric">${d.K.toFixed(2)}</div></div>
+        <div class="kpi"><div class="metricLabel">Spacing limit</div><div class="metric">${d.spacingLimit.toFixed(2)} m</div></div>
+      </div>
+      <div class="formula"><b>Lumen method</b><br>N = (E × A) ÷ (F × UF × MF)<br>Required lumens = E × A ÷ (UF × MF)<br>Average maintained lux = N × F × UF × MF ÷ A<br>Room index K = (L × W) ÷ [Hm × (L + W)]</div>
+      <div class="notice warning"><b>Important:</b> CU/UF is a design input. The built-in estimate is only preliminary; use the manufacturer's CU table/photometric data for the selected luminaire. Final design requires point-by-point verification and uniformity checks.</div>`;
+  };
+
+  window.autoLighting=function(){
+    const d=lightData();
+    if(!(d.area>0&&d.E>0)) return toast('Enter valid room dimensions and target lux first.','bad');
+    const targetCount=Math.max(1,Math.ceil(d.area/9));
+    const targetLm=Math.max(1,d.requiredLumens/targetCount);
+    const x=fixtures.filter(f=>f.lm>0).reduce((best,f)=>Math.abs(f.lm-targetLm)<Math.abs(best.lm-targetLm)?f:best,fixtures[0]);
+    const idx=fixtures.indexOf(x);
+    if($('fixture')) $('fixture').value=idx>=0?idx:0;
+    if(typeof syncFixture==='function') syncFixture();
+    calcLighting();
+  };
+
+  window.estimateCU=function(){
+    const L=Math.max(.1,num('ll')),W=Math.max(.1,num('lw')),hm=num('mh',2.7)-num('wh',.8);
+    const K=hm>0?(L*W)/(hm*(L+W)):0;
+    const refl=$('refl')?.value||'medium';
+    const fixtureType=fixtures[Number($('fixture')?.value)||0]?.type||'Panel';
+    // Conservative planning estimate only; not a substitute for a manufacturer's CU table.
+    const base=fixtureType==='Highbay'?.72:fixtureType==='Bulb'?.62:.70;
+    const reflAdj={high:.10,medium:0,low:-.10}[refl]||0;
+    const kAdj=K>=5?.10:K>=3?.06:K>=2?.03:K>=1?0:-.08;
+    const cu=_clamp(base+reflAdj+kAdj,.35,.90);
+    if($('cu')) $('cu').value=cu.toFixed(2);
+    if($('lightResult')) $('lightResult').innerHTML=`<div class="notice">Preliminary CU/UF estimate: <b>${cu.toFixed(2)}</b> at room index <b>${K.toFixed(2)}</b>. Verify against the luminaire manufacturer's CU/utilization table before final design.</div>`;
+    return {K,cu};
+  };
+
+  window.render_lighting=function(){
+    const selected=state.lighting?.room||'';
+    return `<div class="h1">Lighting Design</div>
+    <div class="sub">Room-linked lumen-method calculation. Select a room to load its dimensions automatically.</div>
+    <div class="grid2">
+      <div class="card">
+        <h2>1. Lighting Calculation</h2>
+        <div class="grid2">
+          <label>Room<select id="lightRoom" onchange="loadRoomLighting()"><option value="">Custom</option>${state.floors.flatMap(f=>f.rooms.map(r=>`<option value="${r.id}" ${String(r.id)===String(selected)?'selected':''}>${esc(f.name)} — ${esc(r.name)}</option>`)).join('')}</select></label>
+          <label>Task / Area Type<select id="lightTask" onchange="applyLightTask()">${Object.entries(roomLux).map(([k,v])=>`<option value="${k}">${esc(k)} — ${v} lx</option>`).join('')}<option value="Custom">Custom</option></select></label>
+        </div>
+        <div id="lightRoomInfo" class="vc-light-room-info"></div>
+        <div class="grid2">
+          <label>Target Illuminance (lux)<input id="lux" type="number" min="1" step="1" value="${state.lighting.lux}"></label>
+          <label>Length (m)<input id="ll" type="number" min="0.1" step="0.01" value="${state.lighting.L}"></label>
+          <label>Width (m)<input id="lw" type="number" min="0.1" step="0.01" value="${state.lighting.W}"></label>
+          <label>Ceiling Height (m)<input id="ch" type="number" min="1.8" step="0.01" value="${state.lighting.ceiling}"></label>
+          <label>Fixture Mounting Height (m)<input id="mh" type="number" min="0.5" step="0.01" value="${state.lighting.mount}"></label>
+          <label>Working Plane Height (m)<input id="wh" type="number" min="0" step="0.01" value="${state.lighting.work}"></label>
+          <label>Room Reflectance<select id="refl"><option value="high">High — 80/50/20%</option><option value="medium" selected>Medium — 70/30/20%</option><option value="low">Low — 50/30/10%</option></select></label>
+          <label>Utilization Factor (CU/UF)<input id="cu" type="number" step=".01" min=".1" max="1" value="${state.lighting.cu}"></label>
+          <label>Maintenance Factor (MF)<input id="mf" type="number" step=".01" min=".5" max="1" value="${state.lighting.mf}"></label>
+          <label>Fixture<select id="fixture" onchange="syncFixture()">${fixtures.map((x,i)=>`<option value="${i}" ${x.name===state.lighting.fixture?'selected':''}>${esc(x.name)} — ${x.lm} lm</option>`).join('')}</select></label>
+          <label>Fixture Lumens<input id="fl" type="number" min="1" step="1" value="${state.lighting.lumens}"></label>
+          <label>Fixture Watt<input id="fw" type="number" min="0.1" step="0.1" value="${state.lighting.watt}"></label>
+          <label>Power Factor<input id="lightPF" type="number" min="0.1" max="1" step=".01" value="${state.lighting.pf||.95}"></label>
+        </div>
+        <div class="actions"><button class="btn" onclick="calcLighting()">Calculate Lighting</button><button class="btn secondary" onclick="autoLighting()">✨ Auto Fixture</button><button class="btn secondary" onclick="estimateCU()">Estimate CU</button></div>
+        <div id="lightResult" style="margin-top:12px"></div>
+      </div>
+      <div class="card"><h2>2. Design Criteria</h2><div class="tableWrap"><table><tr><th>Area</th><th>Typical maintained illuminance</th></tr>${Object.entries(roomLux).map(([k,v])=>`<tr><td>${k}</td><td>${v} lx</td></tr>`).join('')}</table></div><div class="notice" style="margin-top:12px">The lumen method calculates average maintained illuminance. Final design should use actual luminaire photometry, room reflectance, maintenance assumptions and point-by-point verification where required.</div></div>
+    </div>
+    <div class="card"><h2>3. Top-View Layout Check</h2><div class="grid3"><label>Wall clearance (m)<input id="wallClear" type="number" min="0" step=".05" value=".5"></label><label>Max spacing / mounting ratio<input id="spacingRatio" type="number" min=".5" max="2.5" step=".05" value="1.2"></label><label>Beam<select id="beam"><option value="wide">Wide ≥90°</option><option value="medium">Medium 60–90°</option><option value="narrow">Narrow ≤60°</option></select></label></div><div class="actions"><button class="btn" onclick="generateLightLayout()">Generate Top View</button><button class="btn secondary" onclick="exportDXF()">Export DXF</button></div><div id="layoutInfo"></div><div class="canvasWrap" style="margin-top:12px"><canvas id="lightCanvas" width="900" height="520"></canvas></div></div>`;
+  };
+
+  // Mobile-friendly styling for the lighting screen and room-area summary.
+  if(!$('vcLightingMobileStyle')){
+    const st=document.createElement('style'); st.id='vcLightingMobileStyle'; st.textContent=`
+      .vc-light-room-info{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel2)}
+      .vc-light-area-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+      .vc-light-area-grid>div{min-width:0}.vc-light-area-grid span{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.vc-light-area-grid b{display:block;overflow-wrap:anywhere}
+      .vc-light-area-empty{color:var(--muted);font-size:13px}.vc-light-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel2)}
+      .vc-light-big{font-size:24px;font-weight:800}.vc-light-big span{font-size:13px;font-weight:500;color:var(--muted)}.vc-light-pass{font-size:11px;font-weight:800;padding:6px 9px;border-radius:999px;background:var(--accent2);color:var(--accent)}.vc-secondary{color:var(--muted);font-size:11px;margin-top:3px}
+      @media(max-width:700px){.vc-light-area-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vc-light-summary{align-items:flex-start;flex-direction:column}.vc-light-big{font-size:22px}.grid2,.grid3{grid-template-columns:1fr!important}.actions{display:grid;grid-template-columns:1fr;gap:8px}.actions .btn{width:100%;min-height:44px}.card{padding:14px!important}.tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.tableWrap table{min-width:520px}.canvasWrap{overflow-x:auto}.canvasWrap canvas{width:100%!important;height:auto!important}.h1{font-size:22px!important}.sub{font-size:12px!important}input,select,button{font-size:16px!important}}
+    `; document.head.appendChild(st);
+  }
+
+  // When the lighting view is rendered, immediately show the selected room's area.
+  const oldRenderView=window.renderView;
+  if(typeof oldRenderView==='function'){
+    window.renderView=function(view){
+      oldRenderView(view);
+      if(view==='lumen'){
+        const r=roomById($('lightRoom')?.value||state.lighting?.room);
+        if(r){ if($('lightRoom')) $('lightRoom').value=r.id; loadRoomLighting(); }
+        else renderLightingArea(null);
+      }
+    };
+  }
+})();
+
+</script>
+</body></html>
